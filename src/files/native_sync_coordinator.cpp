@@ -437,12 +437,7 @@ struct NativeSyncCoordinator::State {
                         const auto& dproof=dit->second;
                         output.kind=ObjectKind::Directory;
                         output.modified=*dproof.metadata.modified.value();
-                        retention=attempt<bool>([&]{
-                            auto strict=dproof.held->parent()->qualify_identity_bound_rename();
-                            if(!strict.value()&&request.allow_held_posix_namespace&&strict.state()==ObservationState::Unsupported)
-                                strict=qualify_held_posix_namespace(*dproof.held->parent());
-                            return value(std::move(strict));
-                        });
+                        retention=dproof.held->parent()->qualify_identity_bound_rename();
                         return;
                     }
                     const auto& proof=it->second;output.kind=*proof.metadata.basic.kind.value();output.size=*proof.metadata.basic.logical_size.value();output.modified=*proof.metadata.basic.modified.value();
@@ -852,10 +847,7 @@ struct NativeSyncCoordinator::State {
             auto parent=dit->second.held->parent();
             const NativeName leaf=dit->second.components.back();
             const ObjectIdentity expected_id=*dit->second.metadata.identity.value();
-            auto strict=parent->qualify_identity_bound_rename();
-            if(!strict.value()&&request.allow_held_posix_namespace&&strict.state()==ObservationState::Unsupported)
-                strict=qualify_held_posix_namespace(*parent);
-            require(std::move(strict));
+            require(parent->qualify_identity_bound_rename());
             dit->second.cursor.reset();
             dit->second.held.reset();
             require(parent->retire_child(leaf,expected_id));

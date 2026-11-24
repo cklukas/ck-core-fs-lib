@@ -1718,7 +1718,7 @@ struct ReviewedTreePlanJob::Impl {
         if (!unchanged(n.metadata, (*now.value())->metadata()))
             return unavailable<bool>(error(AdapterError::PlanDecisionStale, "reviewed_tree.deletion_changed", ObservationState::Changed));
         if (!require_native_rename) return Observation<bool>::available(true);
-        auto capability = qualify_namespace(**parent.value(), request.allow_held_posix_namespace);
+        auto capability = (*parent.value())->qualify_identity_bound_rename();
         if (!capability.value()) return capability;
         if (!*capability.value()) return unavailable<bool>(error(AdapterError::UnsupportedQuery, "reviewed_tree.deletion_provider", ObservationState::Unsupported));
         return Observation<bool>::available(true);
@@ -2273,7 +2273,7 @@ Observation<bool> ReviewedTreePlanJob::begin_execution(const ReviewedTreeReceipt
         if (removal(item.action)) {
             auto binding = native_binding(item.row.token);
             if (!binding.value()) return unavailable<bool>(*binding.unavailable_detail());
-            auto capability = qualify_namespace(*binding.value()->destination_parent, impl_->request.allow_held_posix_namespace);
+            auto capability = binding.value()->destination_parent->qualify_identity_bound_rename();
             if (!capability.value()) return capability;
             if (!*capability.value()) return unavailable<bool>(error(AdapterError::UnsupportedQuery, "reviewed_tree.identity_bound_deletion_unavailable", ObservationState::Unsupported));
         }

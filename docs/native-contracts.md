@@ -87,17 +87,13 @@ transaction.
 
 The provider must qualify source-object conditional rename and writer
 exclusion on default strict handle-lock requests (`ckfet_start_v1` /
-`CKFET_NAMESPACE_STRICT_HANDLE_LOCK`). On qualified Linux `ext4`/`XFS`/`Btrfs`
-mounts, callers that explicitly opt into `CKFET_NAMESPACE_HELD_PARENT_RENAME`
-(`ckfet_options_v2`) authorize safe `.ck-retire-<pid>-<seq>` `renameat2(...,
-RENAME_NOREPLACE)` staging with post-rename `statx`/`fstatat` identity
-verification (restoring the original entry without unlinking on concurrent
-mismatch) and full content SHA-256 verification before target retention or
-reviewed deletion. A plain POSIX `stat` followed by an unchecked name-based
-rename or unlink does not satisfy either contract. Neither does an advisory
-session lock. Unsupported providers refuse
-this operation before moving the old target. Provider refusals are limits,
-not completed platform implementations.
+`CKFET_NAMESPACE_STRICT_HANDLE_LOCK`). `CKFET_NAMESPACE_HELD_PARENT_RENAME`
+(`ckfet_options_v2`) is the separate opt-in to retention under a qualified
+Linux provider's held parent. That option does not grant irreversible
+disposition authority. Native POSIX cursor retirement and discard return
+`Unsupported` before mutation. Reviewed tree removal and two-way directory
+deletion require the strict capability because ordinary POSIX unlink can race
+even after isolating a name and checking its identity.
 
 ## Proposed CDE entry and replacement contract
 
