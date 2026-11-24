@@ -1,6 +1,7 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #pragma once
+#include "directory_index_store.hpp"
 #include "private_journal_scope.hpp"
 #include "metadata_capture_job.hpp"
 #include "staging_namespace.hpp"
@@ -25,7 +26,23 @@ struct NativeArchiveWriteRequest final {
     OperationJournalLimits journal_limits{};
     OperationJournalCodecLimits codec_limits{};
 };
-enum class NativeArchivePhase { Planned,Create,Prepare,Write,Flush,Layout,Verify,CommitIntent,Publish,Committed,CloseFile,CompleteJournal,Drain,Complete,Cancelled,NeedsReconciliation };
+
+struct NativeArchiveStreamExtent final {
+    std::uint64_t offset = 0;
+    std::uint64_t length = 0;
+};
+
+// The worker consumes a private scratch file sealed by the caller. Its contents
+// are the concatenation of the ordered extents, which follow any inline data.
+// The digest is SHA-256 over that same byte sequence at capture time.
+struct NativeArchiveStream final {
+    std::unique_ptr<IndexByteFile> file;
+    std::vector<NativeArchiveStreamExtent> extents;
+    std::array<std::byte, 32> digest{};
+    std::uint64_t byte_limit = 0;
+};
+
+enum class NativeArchivePhase { Planned,Create,Prepare,Write,Flush,Layout,Verify,CommitIntent,Publish,Committed,CloseFile,CompleteJournal,Drain,Complete,Cancelled,NeedsReconciliation,ReadStream,WriteStream };
 struct NativeArchiveFailure final {
     ObservationState state=ObservationState::Unknown;
     ErrorDomain domain=ErrorDomain::None;
@@ -52,6 +69,7 @@ public:
     // route. The held destination still requires native provider admission.
     static bool platform_supports_publication() noexcept;
     static Observation<std::unique_ptr<NativeArchiveWriteJob>> begin(NativeArchiveWriteRequest);
+    static Observation<std::unique_ptr<NativeArchiveWriteJob>> begin(NativeArchiveWriteRequest, NativeArchiveStream);
     ~NativeArchiveWriteJob();
     NativeArchiveWriteJob(const NativeArchiveWriteJob&)=delete;
     NativeArchiveWriteJob& operator=(const NativeArchiveWriteJob&)=delete;

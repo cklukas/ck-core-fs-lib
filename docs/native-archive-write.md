@@ -39,7 +39,7 @@ Closing an anonymous owner releases that unnamed object through native lifetime.
 | --- | --- |
 | `logical_size` | Full image length; default zero; bounded by `max_logical_size` (default 1 TiB) and the native size type |
 | `extents` | Owned byte vectors, ordered by offset, nonempty, nonoverlapping and wholly inside the logical image |
-| `max_extents` / `max_recipe_bytes` | Default 65,536 extents and 256 MiB of supplied extent bytes; these are explicit request limits |
+| `max_extents` / `max_recipe_bytes` | Default 65,536 extents across both input forms and 256 MiB of inline extent bytes |
 | `step_bytes` | Default 64 KiB; must be 1 byte through 1 MiB |
 | `sparse` | Default true; requires supported native layout inspection after preparation |
 | `minimum_unallocated_bytes` | Default zero; an optional minimum proved by current native unallocated ranges; valid only with `sparse` |
@@ -52,6 +52,15 @@ reads the entire logical image, reconstructs each expected extent/zero-gap
 window, compares every returned byte and computes SHA-256 over the full image,
 including gaps. The digest is valid only when `image_verified` is true.
 Verification is proportional to logical size, even for a very sparse recipe.
+
+The streaming overload also consumes an exclusively held private byte file
+and a capture digest. The scratch file contains the concatenated bytes of
+sorted, nonempty extents after the inline prefix. Admission checks the exact
+scratch length and a caller-supplied byte limit. Scratch reads and stage
+writes alternate within the same step limit, including short I/O. The writer
+closes the scratch owner before verification. It hashes the streamed ranges
+from the staged image and checks the capture digest before journaling
+verification. Inline data and holes retain their exact byte comparisons.
 
 Size and native metadata bookends surround readback and are checked again
 before publication. With sparse mode enabled, the layout must have a known

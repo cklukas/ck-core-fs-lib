@@ -28,6 +28,7 @@ void exact_name(std::vector<std::byte>& out,const NativeName& n){
 }
 struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
     NativeArchiveWriteRequest request;
+    NativeArchiveStream stream;
     NativeArchiveProgress progress;
     JournalScopeGuard::Pointer scope;
     OperationJournal::Pointer journal;
@@ -35,12 +36,16 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
     CreatedStagingFile stage;
     std::vector<std::byte> expected;
     Sha256 hash;
+    Sha256 readback_stream_hash;
     std::optional<BasicMetadata> verify_before;
     std::size_t extent=0,extent_offset=0;
+    std::size_t stream_extent=0, pending_bytes=0, pending_written=0;
+    std::uint64_t stream_extent_offset=0, scratch_offset=0;
     NativeArchivePhase outcome=NativeArchivePhase::Cancelled;
     mutable std::optional<Failure> local_failure;
     bool native_drained=false;
-    explicit Impl(NativeArchiveWriteRequest r):request(std::move(r)),expected(request.step_bytes){}
+    Impl(NativeArchiveWriteRequest r, NativeArchiveStream input)
+        : request(std::move(r)), stream(std::move(input)), expected(request.step_bytes) {}
     void record_first(Failure f) const noexcept override {
         // Native Root's first-writer slot wins, even if still provisional.
         if(request.journal_root)detail::record_prepared_journal_consumer_failure(*request.journal_root,f.state,f.domain,f.code,f.operation);
@@ -78,6 +83,7 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
         detail::MetadataCaptureCleanupScope observer(this);
         if(!native_drained){
             close_stage();
+            stream.file.reset();
             if(file){try{auto r=file->finish_io();if(!r.value())record_first(unavailable(*r.unavailable_detail()));else if(!*r.value())record_first(invalid("archive.journal_finish"));}
                 catch(...){detail::PreparedJournalConsumerFailure f;if(!detail::read_prepared_journal_consumer_failure(*request.journal_root,f))defer_exception("archive.journal_finish_exception");}}
             file.reset();scope.reset();request.destination.reset();native_drained=true;
@@ -109,18 +115,63 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
         case NativeArchivePhase::Prepare:
             if(okay(detail::prepare_native_archive_file(*stage.entry,request.logical_size,request.sparse))&&append(OperationJournalState::Prepared))progress.phase=NativeArchivePhase::Write;break;
         case NativeArchivePhase::Write: {
-            if(extent==request.extents.size()){progress.phase=NativeArchivePhase::Flush;break;}
+            if(extent==request.extents.size()){
+                progress.phase=stream.extents.empty()?NativeArchivePhase::Flush:NativeArchivePhase::ReadStream;break;}
             const auto& e=request.extents[extent];const auto n=std::min(request.step_bytes,e.bytes.size()-extent_offset);
             auto written=stage.entry->write_content(e.offset+extent_offset,std::span(e.bytes).subspan(extent_offset,n),{request.step_bytes},stop);++progress.content_calls;
             if(!accept(written,stop.stop_requested()))break;
             if(!*written.value()||*written.value()>n){fail(invalid("archive.write_count"));break;}
             extent_offset+=*written.value();progress.written_bytes+=*written.value();
             if(extent_offset==e.bytes.size()){++extent;extent_offset=0;}break;}
+        case NativeArchivePhase::ReadStream: {
+            const auto &range = stream.extents[stream_extent];
+            const auto count = static_cast<std::size_t>(
+                std::min<std::uint64_t>(request.step_bytes, range.length - stream_extent_offset));
+            const auto read = stream.file->read_at(scratch_offset, std::span(expected).first(count));
+            ++progress.content_calls;
+            if (!accept(read))
+                break;
+            if (*read.value() == 0 || *read.value() > count) {
+                fail(invalid("archive.stream_read_count"));
+                break;
+            }
+            pending_bytes = *read.value();
+            pending_written = 0;
+            scratch_offset += pending_bytes;
+            progress.phase = NativeArchivePhase::WriteStream;
+            break;
+        }
+        case NativeArchivePhase::WriteStream: {
+            const auto &range = stream.extents[stream_extent];
+            const auto remaining = std::span(expected).first(pending_bytes).subspan(pending_written);
+            const auto written = stage.entry->write_content(range.offset + stream_extent_offset,
+                                                             remaining, {request.step_bytes}, stop);
+            ++progress.content_calls;
+            if (!accept(written, stop.stop_requested()))
+                break;
+            if (*written.value() == 0 || *written.value() > remaining.size()) {
+                fail(invalid("archive.stream_write_count"));
+                break;
+            }
+            pending_written += *written.value();
+            stream_extent_offset += *written.value();
+            progress.written_bytes += *written.value();
+            if (pending_written != pending_bytes)
+                break;
+            if (stream_extent_offset == range.length) {
+                ++stream_extent;
+                stream_extent_offset = 0;
+            }
+            progress.phase = stream_extent == stream.extents.size()
+                ? NativeArchivePhase::Flush : NativeArchivePhase::ReadStream;
+            break;
+        }
         case NativeArchivePhase::Flush: {
+            stream.file.reset();
             if(!okay(stage.entry->flush_content())||!append(OperationJournalState::Copied))break;
             auto b=stage.entry->inspect_basic();if(!accept(b))break;verify_before=std::move(b).take_value();
             if(!verify_before->logical_size.value()||*verify_before->logical_size.value()!=request.logical_size){fail(invalid("archive.size_after_write"));break;}
-            extent=0;progress.phase=NativeArchivePhase::Layout;break;}
+            extent=0;stream_extent=0;progress.phase=NativeArchivePhase::Layout;break;}
         case NativeArchivePhase::Layout: {
             if(request.sparse){
                 auto layout=stage.entry->inspect_data_layout();if(!accept(layout))break;
@@ -135,11 +186,26 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
             progress.phase=NativeArchivePhase::Verify;break;}
         case NativeArchivePhase::Verify: {
             if(progress.verified_bytes==request.logical_size){
+                if (!stream.extents.empty() && readback_stream_hash.digest() != stream.digest) {
+                    fail(invalid("archive.stream_digest"));
+                    break;
+                }
                 auto after=stage.entry->inspect_basic();if(!accept(after))break;
                 if(!okay(detail::data_layout_metadata_unchanged(*verify_before,*after.value())))break;
                 progress.digest=hash.digest();progress.image_verified=true;if(append(OperationJournalState::Verified))progress.phase=NativeArchivePhase::CommitIntent;break;
             }
-            const auto off=progress.verified_bytes;const auto count=static_cast<std::size_t>(std::min<std::uint64_t>(request.step_bytes,request.logical_size-off));
+            const auto off=progress.verified_bytes;
+            auto count=static_cast<std::size_t>(std::min<std::uint64_t>(request.step_bytes,request.logical_size-off));
+            while (stream_extent < stream.extents.size() &&
+                   stream.extents[stream_extent].offset + stream.extents[stream_extent].length <= off)
+                ++stream_extent;
+            bool stream_bytes = false;
+            if (stream_extent < stream.extents.size()) {
+                const auto &range = stream.extents[stream_extent];
+                stream_bytes = off >= range.offset;
+                const auto boundary = stream_bytes ? range.offset + range.length : range.offset;
+                count = static_cast<std::size_t>(std::min<std::uint64_t>(count, boundary - off));
+            }
             std::fill(expected.begin(),expected.begin()+count,std::byte{});
             while(extent<request.extents.size()&&request.extents[extent].offset+request.extents[extent].bytes.size()<=off)++extent;
             for(auto i=extent;i<request.extents.size()&&request.extents[i].offset<off+count;++i){const auto& e=request.extents[i];
@@ -147,7 +213,11 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
                 std::copy_n(e.bytes.begin()+(lo-e.offset),hi-lo,expected.begin()+(lo-off));}
             auto read=stage.entry->read_content({count},off,stop);++progress.content_calls;if(!accept(read,stop.stop_requested()))break;
             const auto& bytes=read.value()->bytes;
-            if(bytes.empty()||bytes.size()>count||!std::equal(bytes.begin(),bytes.end(),expected.begin())){fail(invalid("archive.verify_image"));break;}
+            if(bytes.empty()||bytes.size()>count||
+               (!stream_bytes&&!std::equal(bytes.begin(),bytes.end(),expected.begin()))){
+                fail(invalid("archive.verify_image"));break;}
+            if (stream_bytes)
+                readback_stream_hash.update(bytes);
             hash.update(bytes);progress.verified_bytes+=bytes.size();break;}
         case NativeArchivePhase::CommitIntent:
             if(append(OperationJournalState::CommitIntended))progress.phase=NativeArchivePhase::Publish;break;
@@ -182,6 +252,10 @@ bool NativeArchiveWriteJob::platform_supports_publication() noexcept {
 #endif
 }
 Observation<std::unique_ptr<NativeArchiveWriteJob>> NativeArchiveWriteJob::begin(NativeArchiveWriteRequest r){
+    return begin(std::move(r), {});
+}
+Observation<std::unique_ptr<NativeArchiveWriteJob>> NativeArchiveWriteJob::begin(NativeArchiveWriteRequest r,
+                                                                                 NativeArchiveStream stream){
     using R=Observation<std::unique_ptr<NativeArchiveWriteJob>>;
     const auto bad=[](const char* op){return R::unavailable(ObservationState::Failed,{ErrorDomain::Adapter,static_cast<std::int64_t>(AdapterError::InvalidLimit),op});};
     if(!r.destination||!r.journal_root||!r.step_bytes||r.step_bytes>1024*1024||r.logical_size>r.max_logical_size||r.minimum_unallocated_bytes>r.logical_size||(!r.sparse&&r.minimum_unallocated_bytes)||r.extents.size()>r.max_extents||r.application_evidence.size()>1024*1024||
@@ -190,13 +264,31 @@ Observation<std::unique_ptr<NativeArchiveWriteJob>> NativeArchiveWriteJob::begin
     std::uint64_t end=0,total=0;
     for(const auto& e:r.extents){if(e.bytes.empty()||e.offset<end||e.offset>r.logical_size||e.bytes.size()>r.logical_size-e.offset||
         e.bytes.size()>r.max_recipe_bytes-total)return bad("archive.extents");end=e.offset+e.bytes.size();total+=e.bytes.size();}
+    if (stream.extents.size() > r.max_extents - r.extents.size() ||
+        (stream.file == nullptr) != stream.extents.empty())
+        return bad("archive.stream");
+    std::uint64_t stream_bytes = 0;
+    for (const auto &range : stream.extents) {
+        if (range.length == 0 || range.offset < end || range.offset > r.logical_size ||
+            range.length > r.logical_size - range.offset || range.length > stream.byte_limit - stream_bytes)
+            return bad("archive.stream_extents");
+        end = range.offset + range.length;
+        stream_bytes += range.length;
+    }
     if (!platform_supports_publication())
         return R::unavailable(ObservationState::Unsupported,
             {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::UnsupportedQuery),
              "create_staging_file.fd_publication_unqualified"});
+    if (stream.file) {
+        const auto size = stream.file->size();
+        if (!size.value())
+            return R::unavailable(size.state(), size.unavailable_detail()->error);
+        if (*size.value() != stream_bytes)
+            return bad("archive.stream_size");
+    }
     auto scope=JournalScopeGuard::create_for_namespace_child(r.journal_root,r.destination);if(!scope.value())return R::unavailable(scope.state(),scope.unavailable_detail()->error);
     auto journal=OperationJournal::create(FileOperation::Copy,r.journal_id,r.journal_limits);if(!journal.value())return R::unavailable(journal.state(),journal.unavailable_detail()->error);
-    auto p=std::make_unique<Impl>(std::move(r));p->scope=std::move(scope).take_value();p->journal=std::move(journal).take_value();
+    auto p=std::make_unique<Impl>(std::move(r),std::move(stream));p->scope=std::move(scope).take_value();p->journal=std::move(journal).take_value();
     return R::available(std::unique_ptr<NativeArchiveWriteJob>(new NativeArchiveWriteJob(std::move(p))));
 }
 NativeArchiveProgress NativeArchiveWriteJob::advance(std::stop_token stop)noexcept{

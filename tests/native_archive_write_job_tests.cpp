@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_archive_write_job.hpp"
 #include "native_filesystem.hpp"
+#include "native_index_file.hpp"
 #include "platform/prepared_journal_root_bridge.hpp"
 #include "sha256.hpp"
 #include <cassert>
@@ -34,7 +35,7 @@ extern "C" ssize_t __wrap_pwrite(int fd,const void* data,size_t n,off_t off){if(
  if(arm&&!stage(fd)){struct stat st{};if(fstat(fd,&st)==0&&S_ISREG(st.st_mode)){journal_known=true;journal_dev=st.st_dev;journal_ino=st.st_ino;
  if(!strcmp(mode,"journal-write")){injected=true;errno=ENOSPC;return -1;}}}
  if(arm&&stage(fd)){if(!strcmp(mode,"write")){injected=true;errno=ENOSPC;return -1;}
-  if(!strcmp(mode,"partial")&&n>3){++partial_calls;return __real_pwrite(fd,data,3,off);}}
+  if((!strcmp(mode,"partial")||!strcmp(mode,"stream-positive"))&&n>3){++partial_calls;return __real_pwrite(fd,data,3,off);}}
  return __real_pwrite(fd,data,n,off);
 }
 extern "C" int __real_fsync(int);
@@ -58,7 +59,14 @@ extern "C" int __wrap_linkat(int a,const char* b,int c,const char* d,int e){if(a
  const int result=__real_linkat(a,b,c,d,e);if(arm&&result==0)publication_linked=true;return result;
 }
 extern "C" ssize_t __real_pread(int,void*,size_t,off_t);
-extern "C" ssize_t __wrap_pread(int fd,void* data,size_t n,off_t off){if(arm){++native_calls;if(stage(fd))++stage_content_calls;}return __real_pread(fd,data,n,off);}
+extern "C" ssize_t __wrap_pread(int fd,void* data,size_t n,off_t off){
+ if(arm){++native_calls;if(stage(fd))++stage_content_calls;
+  else if(!strcmp(mode,"stream-positive")){
+   struct stat s{};assert(fstat(fd,&s)==0);
+   if(s.st_nlink==0)n=std::min<std::size_t>(n,5);
+  }
+ }
+ return __real_pread(fd,data,n,off);}
 namespace {
 template<class T>T take(Observation<T> r){if(!r.value()){std::fprintf(stderr,"unavailable %d/%lld %s\n",int(r.state()),(long long)r.unavailable_detail()->error.code,r.unavailable_detail()->error.operation.c_str());std::abort();}return std::move(r).take_value();}
 NativeName name(const char* s){return *NativeName::from_posix(s);}
@@ -98,18 +106,50 @@ int main(int argc,char** argv){assert(argc==3);mode=argv[2];assert(getuid()!=0);
    request.journal_root.reset();assert(take(root->finish_io()));std::printf("archive mode=%s PASS child-exit=73 journal=CommitIntended publication=%d no-restart-cleanup\n",mode,crash_after);return 0;
   }
  }
- auto job=take(NativeArchiveWriteJob::begin(std::move(request)));arm=true;
+ const bool streamed = std::string_view(mode).starts_with("stream-");
+ NativeArchiveStream stream;
+ if(streamed){
+  stream.file=take(create_native_index_file(take(NativeAbsolutePath::from_posix(base))));
+  Sha256 capture;
+  for(std::size_t i=1;i<request.extents.size();++i){
+   const auto& entry=request.extents[i];
+   stream.extents.push_back({entry.offset,entry.bytes.size()});
+   capture.update(entry.bytes);
+   assert(take(stream.file->write_at(stream.byte_limit,entry.bytes))==entry.bytes.size());
+   stream.byte_limit+=entry.bytes.size();
+  }
+  stream.digest=capture.digest();
+  request.extents.resize(1);
+  if(!strcmp(mode,"stream-mismatch")){
+   const auto changed=bytes("x");
+   assert(take(stream.file->write_at(0,changed))==changed.size());
+  }
+  if(!strcmp(mode,"stream-invalid")){
+   --stream.byte_limit;
+   assert(!NativeArchiveWriteJob::begin(std::move(request),std::move(stream)).value());
+   assert(take(root->finish_io()));
+   return 0;
+  }
+ }
+ auto job=take(NativeArchiveWriteJob::begin(std::move(request),std::move(stream)));arm=true;
  NativeArchiveProgress p;std::stop_source stop;
  for(unsigned i=0;i<2000;++i){
   if((!strcmp(mode,"cancel")&&job->progress().written_bytes)||(!strcmp(mode,"cancel-after-publish")&&job->progress().published))stop.request_stop();
   if(!strcmp(mode,"cancel-before"))stop.request_stop();
+  if(!strcmp(mode,"stream-cancel")&&job->progress().phase==NativeArchivePhase::WriteStream)stop.request_stop();
   const auto prior_io=stage_content_calls;auto prior=job->progress();p=job->advance(stop.get_token());assert(stage_content_calls-prior_io<=1);
   if((crash_before&&p.phase==NativeArchivePhase::Publish)||(crash_after&&p.phase==NativeArchivePhase::Committed))_exit(73);assert(p.content_calls-prior.content_calls<=1);
   if(p.phase==NativeArchivePhase::Complete||p.phase==NativeArchivePhase::Cancelled||p.phase==NativeArchivePhase::NeedsReconciliation)break;
  }
- const bool success=!strcmp(mode,"positive")||!strcmp(mode,"partial")||!strcmp(mode,"cancel-after-publish");
+ const bool success=!strcmp(mode,"positive")||!strcmp(mode,"partial")||!strcmp(mode,"cancel-after-publish")||!strcmp(mode,"stream-positive");
+ const bool cancelled=!strcmp(mode,"cancel")||!strcmp(mode,"cancel-before")||!strcmp(mode,"stream-cancel");
  if(success){assert(p.phase==NativeArchivePhase::Complete&&p.published&&p.drained&&!p.failure);assert(p.verified_bytes==size&&p.written_bytes==32&&p.unallocated_bytes>=1024*1024);}
- else if(!strcmp(mode,"cancel")||!strcmp(mode,"cancel-before")){assert(p.phase==NativeArchivePhase::Cancelled&&p.drained&&!p.published);}
+ else if(cancelled){assert(p.phase==NativeArchivePhase::Cancelled&&p.drained&&!p.published);}
+ else if(!strcmp(mode,"stream-mismatch")){
+  assert(p.phase==NativeArchivePhase::NeedsReconciliation&&p.drained&&p.failure);
+  assert(std::string_view(p.failure->operation.data())=="archive.stream_digest");
+  assert(!p.image_verified&&!p.publication_attempted);
+ }
  else {assert(p.phase==NativeArchivePhase::NeedsReconciliation&&p.drained&&p.failure);if(strcmp(mode,"occupied"))assert(injected);}
  const auto calls=close_calls;const auto all_native=native_calls;for(unsigned i=0;i<10;++i){auto repeat=job->advance();assert(repeat.phase==p.phase);job->finish_io();}assert(native_calls==all_native);assert(close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1));
  if(reused_fd>=0){assert(fcntl(reused_fd,F_GETFD)>=0);deny_new=false;__real_close(reused_fd);}
@@ -128,6 +168,6 @@ int main(int argc,char** argv){assert(argc==3);mode=argv[2];assert(getuid()!=0);
  if(!strcmp(mode,"first-enospc-close-oom"))assert(!p.published);
  if(p.failure)assert(p.failure->operation[0]);
  if(!strcmp(mode,"close")||!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom")){detail::PreparedJournalConsumerFailure f;assert(detail::read_prepared_journal_consumer_failure(*root,f)&&!f.pending&&f.domain==ErrorDomain::Posix&&f.code==(!strcmp(mode,"first-enospc-close-oom")?ENOSPC:EIO));assert(p.failure&&p.failure->code==f.code&&p.failure->domain==f.domain&&p.failure->operation==f.operation);}
- job.reset();directory.reset();parent.reset();auto finish=root->finish_io();if(success||!strcmp(mode,"cancel")||!strcmp(mode,"cancel-before"))assert(finish.value());
+ job.reset();directory.reset();parent.reset();auto finish=root->finish_io();if(success||cancelled)assert(finish.value());
  std::printf("archive mode=%s PASS close=%d sparse=%d published=%d\n",mode,close_calls,success,p.published);
 }

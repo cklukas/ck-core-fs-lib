@@ -1149,7 +1149,7 @@ if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_libraries(ck_fs_native_archive_write_job_tests PRIVATE ck_core_fs_native)
   target_compile_options(ck_fs_native_archive_write_job_tests PRIVATE -UNDEBUG)
   target_link_options(ck_fs_native_archive_write_job_tests PRIVATE -Wl,--wrap=ftruncate -Wl,--wrap=pwrite -Wl,--wrap=fsync -Wl,--wrap=close -Wl,--wrap=linkat -Wl,--wrap=pread)
-  foreach(archive_case positive partial cancel cancel-before cancel-after-publish occupied resize write flush publish close close-oom first-enospc-close-oom invalid root-overlap journal-write post-link-file-flush post-link-parent-flush crash-before-publish crash-after-publish)
+  foreach(archive_case positive partial cancel cancel-before cancel-after-publish occupied resize write flush publish close close-oom first-enospc-close-oom invalid root-overlap journal-write post-link-file-flush post-link-parent-flush crash-before-publish crash-after-publish stream-positive stream-mismatch stream-cancel stream-invalid)
     add_test(NAME native_archive_${archive_case} COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_native_fixture.py $<TARGET_FILE:ck_fs_native_archive_write_job_tests>
       ${CK_CORE_FS_NATIVE_TEST_ROOT} ${archive_case})
