@@ -11,12 +11,16 @@ namespace ck::files {
 // input addresses. The worker owns these bounded bytes after begin().
 struct NativeArchiveExtent final { std::uint64_t offset=0;std::vector<std::byte> bytes; };
 struct NativeArchiveWriteRequest final {
+    static constexpr std::uint64_t default_max_logical_size = 1ull << 40;
+    static constexpr std::uint64_t default_max_recipe_bytes = 256ull << 20;
+    static constexpr std::size_t default_max_extents = 65536;
+
     std::shared_ptr<const DirectoryCursor> destination;
     PreparedJournalRoot::Pointer journal_root;
     NativeName destination_name,staging_hint,journal_name;
     OperationJournalId journal_id;
-    std::uint64_t logical_size=0,max_logical_size=1ull<<40,max_recipe_bytes=256ull<<20;
-    std::size_t max_extents=65536,step_bytes=64*1024;
+    std::uint64_t logical_size=0,max_logical_size=default_max_logical_size,max_recipe_bytes=default_max_recipe_bytes;
+    std::size_t max_extents=default_max_extents,step_bytes=64*1024;
     // Sparse enabling is separate from evidence of current unallocated ranges.
     bool sparse=true;
     std::uint64_t minimum_unallocated_bytes=0;

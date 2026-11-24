@@ -266,4 +266,7 @@ Observation<std::unique_ptr<IndexByteFile>> create_native_index_file(const Nativ
     }
     return (*workspace.value())->create_file();
 }
+Observation<std::unique_ptr<IndexByteFile>> create_native_detached_index_file(const NativeAbsolutePath &root) {
+    return create_native_index_file(root);
+}
 } // namespace ck::files

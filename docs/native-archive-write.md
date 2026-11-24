@@ -62,6 +62,14 @@ closes the scratch owner before verification. It hashes the streamed ranges
 from the staged image and checks the capture digest before journaling
 verification. Inline data and holes retain their exact byte comparisons.
 
+Volume capture uses a detached scratch owner because its source walk may
+include the scratch directory. The factory returns an unnamed descriptor on
+POSIX. On Windows it requires an exact file-ID match across two independent
+native opens, POSIX disposition through the deletion handle, absence of the
+name under the held parent, and zero links on the retained handle before the
+caller can write. A provider that cannot prove those conditions refuses the
+capture owner. The regular index factory keeps its existing lifetime rules.
+
 Size and native metadata bookends surround readback and are checked again
 before publication. With sparse mode enabled, the layout must have a known
 family, the exact owner identity and size, and valid ordered in-bounds ranges.

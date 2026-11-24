@@ -11,6 +11,7 @@
 #include <bcrypt.h>
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <limits>
 #include <vector>
 namespace ck::files {
@@ -179,7 +180,56 @@ Observation<std::vector<std::byte>> effective_user() {
         return failure<std::vector<std::byte>>(GetLastError(), "index_file.CopySid");
     return Observation<std::vector<std::byte>>::available(std::move(sid));
 }
-Observation<std::unique_ptr<IndexByteFile>> create_in_root(HANDLE directory, PSID expected_user) {
+Observation<bool> detach_empty_file(HANDLE file, const OBJECT_ATTRIBUTES &entry) {
+    auto attributes = entry;
+    attributes.SecurityDescriptor = nullptr;
+    constexpr ULONG share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    constexpr ULONG options = FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT;
+    IO_STATUS_BLOCK result{};
+    HANDLE raw{};
+    const auto opened = NtCreateFile(&raw, DELETE | FILE_READ_ATTRIBUTES | SYNCHRONIZE, &attributes,
+                                     &result, nullptr, 0, share, FILE_OPEN, options, nullptr, 0);
+    Handle removal(raw);
+    if (opened < 0)
+        return nt_failure<bool>(opened, "index_file.detach_open");
+    if (opened != 0 || result.Information != FILE_OPENED || !removal || removal.get() == INVALID_HANDLE_VALUE)
+        return rejected<bool>(AdapterError::InvalidNativeResult, "index_file.detach_open_result");
+    FILE_ID_INFO retained{}, deleting{};
+    if (!GetFileInformationByHandleEx(file, FileIdInfo, &retained, sizeof(retained)) ||
+        !GetFileInformationByHandleEx(removal.get(), FileIdInfo, &deleting, sizeof(deleting)))
+        return failure<bool>(GetLastError(), "index_file.detach_identity");
+    const auto &id = retained.FileId.Identifier;
+    if (retained.VolumeSerialNumber == 0 || retained.VolumeSerialNumber != deleting.VolumeSerialNumber ||
+        std::none_of(id, id + sizeof(id), [](BYTE byte) { return byte != 0; }) ||
+        std::memcmp(id, deleting.FileId.Identifier, sizeof(id)) != 0)
+        return rejected<bool>(AdapterError::UnqualifiedIdentity, "index_file.detach_identity_changed",
+                              ObservationState::Changed);
+    FILE_DISPOSITION_INFO_EX disposition{};
+    disposition.Flags = FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS;
+    if (!SetFileInformationByHandle(removal.get(), FileDispositionInfoEx, &disposition, sizeof(disposition)))
+        return failure<bool>(GetLastError(), "index_file.detach_disposition");
+    // The second open has its own file object. Closing it performs the
+    // namespace removal while the data handle stays open.
+    if (!CloseHandle(removal.release()))
+        return failure<bool>(GetLastError(), "index_file.detach_close");
+    IO_STATUS_BLOCK probe_result{};
+    raw = nullptr;
+    const auto probe = NtCreateFile(&raw, FILE_READ_ATTRIBUTES | SYNCHRONIZE, &attributes,
+                                    &probe_result, nullptr, 0, share, FILE_OPEN, options, nullptr, 0);
+    Handle found(raw);
+    if (static_cast<ULONG>(probe) != 0xc0000034UL) { // STATUS_OBJECT_NAME_NOT_FOUND
+        if (probe < 0)
+            return nt_failure<bool>(probe, "index_file.detach_probe");
+        return rejected<bool>(AdapterError::InvalidNativeResult, "index_file.detach_name_remains");
+    }
+    FILE_STANDARD_INFO info{};
+    if (!GetFileInformationByHandleEx(file, FileStandardInfo, &info, sizeof(info)))
+        return failure<bool>(GetLastError(), "index_file.detached_info");
+    if (info.Directory || info.EndOfFile.QuadPart != 0 || info.NumberOfLinks != 0)
+        return rejected<bool>(AdapterError::InvalidNativeResult, "index_file.detached_shape");
+    return Observation<bool>::available(true);
+}
+Observation<std::unique_ptr<IndexByteFile>> create_in_root(HANDLE directory, PSID expected_user, bool detach) {
     using Pointer = std::unique_ptr<IndexByteFile>;
     auto valid = verify_root(directory);
     if (!valid.value()) {
@@ -235,7 +285,8 @@ Observation<std::unique_ptr<IndexByteFile>> create_in_root(HANDLE directory, PSI
         IO_STATUS_BLOCK result{};
         HANDLE raw{};
         const NTSTATUS status = NtCreateFile(&raw, FILE_GENERIC_READ | FILE_GENERIC_WRITE | DELETE | READ_CONTROL,
-                                             &attributes, &result, nullptr, FILE_ATTRIBUTE_TEMPORARY, 0, FILE_CREATE,
+                                             &attributes, &result, nullptr, FILE_ATTRIBUTE_TEMPORARY,
+                                             detach ? FILE_SHARE_DELETE : 0, FILE_CREATE,
                                              FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT |
                                                  FILE_SYNCHRONOUS_IO_NONALERT | FILE_DELETE_ON_CLOSE,
                                              nullptr, 0);
@@ -259,6 +310,13 @@ Observation<std::unique_ptr<IndexByteFile>> create_in_root(HANDLE directory, PSI
             return failure<Pointer>(GetLastError(), "index_file.created_info");
         if (info.Directory || info.EndOfFile.QuadPart != 0 || info.NumberOfLinks != 1)
             return rejected<Pointer>(AdapterError::InvalidNativeResult, "index_file.created_file");
+        if (detach) {
+            auto detached = detach_empty_file(file.get(), attributes);
+            if (!detached.value()) {
+                const auto &e = *detached.unavailable_detail();
+                return Observation<Pointer>::unavailable(e.state, e.error);
+            }
+        }
         auto owner = std::make_unique<WindowsIndexFile>(file.get());
         file.release();
         return Observation<Pointer>::available(std::move(owner));
@@ -267,19 +325,19 @@ Observation<std::unique_ptr<IndexByteFile>> create_in_root(HANDLE directory, PSI
 }
 class WindowsIndexWorkspace final : public IndexFileFactory {
   public:
-    explicit WindowsIndexWorkspace(HANDLE directory, std::vector<std::byte> user)
-        : directory_(directory), user_(std::move(user)) {
+    WindowsIndexWorkspace(HANDLE directory, std::vector<std::byte> user, bool detach)
+        : directory_(directory), user_(std::move(user)), detach_(detach) {
     }
     Observation<std::unique_ptr<IndexByteFile>> create_file() override {
-        return create_in_root(directory_.get(), user_.data());
+        return create_in_root(directory_.get(), user_.data(), detach_);
     }
 
   private:
     Handle directory_;
     std::vector<std::byte> user_;
+    bool detach_;
 };
-} // namespace
-Observation<std::shared_ptr<IndexFileFactory>> open_native_index_workspace(const NativeAbsolutePath &root) {
+Observation<std::shared_ptr<IndexFileFactory>> open_workspace(const NativeAbsolutePath &root, bool detach) {
     using Pointer = std::shared_ptr<IndexFileFactory>;
     auto host = root.host_path();
     if (!host.value()) {
@@ -307,16 +365,26 @@ Observation<std::shared_ptr<IndexFileFactory>> open_native_index_workspace(const
         const auto &e = *user.unavailable_detail();
         return Observation<Pointer>::unavailable(e.state, e.error);
     }
-    auto owner = std::make_shared<WindowsIndexWorkspace>(directory.get(), std::move(user).take_value());
+    auto owner = std::make_shared<WindowsIndexWorkspace>(directory.get(), std::move(user).take_value(), detach);
     directory.release();
     return Observation<Pointer>::available(std::move(owner));
 }
-Observation<std::unique_ptr<IndexByteFile>> create_native_index_file(const NativeAbsolutePath &root) {
-    auto workspace = open_native_index_workspace(root);
+Observation<std::unique_ptr<IndexByteFile>> create_file(const NativeAbsolutePath &root, bool detach) {
+    auto workspace = open_workspace(root, detach);
     if (!workspace.value()) {
         const auto &e = *workspace.unavailable_detail();
         return Observation<std::unique_ptr<IndexByteFile>>::unavailable(e.state, e.error);
     }
     return (*workspace.value())->create_file();
+}
+} // namespace
+Observation<std::shared_ptr<IndexFileFactory>> open_native_index_workspace(const NativeAbsolutePath &root) {
+    return open_workspace(root, false);
+}
+Observation<std::unique_ptr<IndexByteFile>> create_native_index_file(const NativeAbsolutePath &root) {
+    return create_file(root, false);
+}
+Observation<std::unique_ptr<IndexByteFile>> create_native_detached_index_file(const NativeAbsolutePath &root) {
+    return create_file(root, true);
 }
 } // namespace ck::files
