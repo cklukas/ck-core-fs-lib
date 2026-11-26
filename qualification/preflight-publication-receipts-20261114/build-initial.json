@@ -1,0 +1,16 @@
+{
+  "start": 1794663472.2025468,
+  "end": 1794664074.3405492,
+  "elapsed": 602.1380023956299,
+  "command": [
+    "cmake",
+    "--build",
+    "/Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/build",
+    "--target",
+    "ck_fs_publication_preflight_tests",
+    "ck_fs_preflight_c11",
+    "--parallel",
+    "2"
+  ],
+  "exit": 1
+}

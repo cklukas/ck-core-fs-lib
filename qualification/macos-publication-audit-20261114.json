@@ -1,0 +1,334 @@
+{
+  "date": "2026-11-14",
+  "scope": "B-00 installed C audit and B-01 Darwin primitive conformance; strong publication remains unqualified",
+  "source_head": "82264fe16d39434f62b236175d65a8f044842758",
+  "source_manifest_sha256": "4ab7ad7af71ecdb974e29221e93c785bc1629c1303a67673b51ab99c0befca6b",
+  "snapshot_unchanged_after_tests": true,
+  "host": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "provider": "Case-sensitive APFS, ownership enabled, ordinary user; fixtures on PRO-BLADE",
+  "assets": "none (headless backend and C probes)",
+  "build": [
+    {
+      "step": "configure",
+      "command": [
+        "cmake",
+        "-S",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/source",
+        "-B",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DCK_CORE_FS_BUILD_BROWSER=OFF",
+        "-DCMAKE_INSTALL_PREFIX=/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/sdk"
+      ],
+      "start_utc": "2026-11-14T12:54:12Z",
+      "end_utc": "2026-11-14T12:54:14Z",
+      "elapsed_seconds": 1.8263709545135498,
+      "exit_code": 0
+    },
+    {
+      "step": "build",
+      "command": [
+        "cmake",
+        "--build",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/build",
+        "--parallel",
+        "2"
+      ],
+      "start_utc": "2026-11-14T12:54:14Z",
+      "end_utc": "2026-11-14T12:57:06Z",
+      "elapsed_seconds": 172.17616486549377,
+      "exit_code": 0
+    },
+    {
+      "step": "install",
+      "command": [
+        "cmake",
+        "--install",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/build"
+      ],
+      "start_utc": "2026-11-14T12:57:06Z",
+      "end_utc": "2026-11-14T12:57:08Z",
+      "elapsed_seconds": 1.7838687896728516,
+      "exit_code": 0
+    }
+  ],
+  "build_freshness": {
+    "configured_steps": 129,
+    "compiled_translation_units": 124,
+    "warnings": 0,
+    "baseline": "No same-configuration Release/browser-off baseline located. Earlier Apple Clang Debug SDK: 130 steps/245.56 seconds, not a comparable threshold. All configured inputs compiled in a clean directory without ccache."
+  },
+  "probe_build": {
+    "start_utc": "2026-11-14T12:58:27Z",
+    "end_utc": "2026-11-14T12:58:28Z",
+    "elapsed_seconds": 0.5774960517883301,
+    "exit_code": 0
+  },
+  "prior_probe_compile_failure": "Corrected fixture spelling MNT_IGNORE_OWNERS to SDK MNT_IGNORE_OWNERSHIP. Strict warnings unchanged; initial compile log retained.",
+  "probe_source_sha256": {
+    "publication_probe.c": "915b03d2d348acf39bcd796b6b0da4c3ce9a1f48dfb51762d33084cd0ca70038",
+    "c_api_audit.c": "d0baa6d215b1c1424203474bbbc39c8331a3e4708423bd1245985ab10ec84eca",
+    "CMakeLists.txt": "ec65a221a44089e8350961f2ddcd818797bd4146a558924c2b38867199efcf11"
+  },
+  "tests": [
+    {
+      "binary": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/probe-build/darwin_publication_probe",
+      "binary_sha256": "8ac010a2f2ef59c33eec71f58605d1a8f52d981079a4b7569501998b699ed8e7",
+      "fixture": "/Volumes/PRO-BLADE/tmp/ckfs-darwin-publication-20261114-1b73/native",
+      "exit_code": 0,
+      "elapsed_seconds": 0.22127723693847656,
+      "utc": "2026-11-14T12:58:39Z"
+    },
+    {
+      "binary": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/probe-build/darwin_c_api_audit",
+      "binary_sha256": "ac7d256473f11065c087a5afd0369458adb988e0f8a1badaa4d7e89d7c1aad2d",
+      "fixture": "/Volumes/PRO-BLADE/tmp/ckfs-darwin-publication-20261114-1b73/c-api",
+      "exit_code": 0,
+      "elapsed_seconds": 0.4557631015777588,
+      "utc": "2026-11-14T12:58:40Z"
+    }
+  ],
+  "installed_consumer": [
+    {
+      "step": "consumer-configure",
+      "command": [
+        "cmake",
+        "-S",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/source/tests/consumer",
+        "-B",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/consumer-build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_PREFIX_PATH=/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/sdk"
+      ],
+      "start_utc": "2026-11-14T13:03:10Z",
+      "elapsed_seconds": 2.9287869930267334,
+      "exit_code": 0
+    },
+    {
+      "step": "consumer-build",
+      "command": [
+        "cmake",
+        "--build",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/consumer-build",
+        "--parallel",
+        "2"
+      ],
+      "start_utc": "2026-11-14T13:03:13Z",
+      "elapsed_seconds": 0.41976189613342285,
+      "exit_code": 0
+    },
+    {
+      "step": "consumer-test",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/consumer-build",
+        "--output-on-failure"
+      ],
+      "start_utc": "2026-11-14T13:03:14Z",
+      "elapsed_seconds": 0.33403801918029785,
+      "exit_code": 0
+    }
+  ],
+  "loaded_sdk": [
+    "dyld[13805]: <AC985B6C-94C0-3006-94E3-3A90A2AA0602> /Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/sdk/lib/libck-core-fs-lib.0.5.0.dylib"
+  ],
+  "sdk_manifest_sha256": "06e9628862559561c8814ac66d07832925ff935078184a5572b5ee535fa867a1",
+  "shared_library_sha256": "53c2a360d761a9104b8223d7cb4cf213e2f48bf195e047175ee8c46a5a621d23",
+  "independent_fixture_verification": "PASS source bytes/identity retention, absent C-API destination, equal-byte/different-inode reopen counterexample with matching test xattrs, substituted rename result",
+  "fixture_inventory": {
+    "c-api": {
+      "mode": 448,
+      "inode": 101876562,
+      "size": 160
+    },
+    "c-api/destination": {
+      "mode": 448,
+      "inode": 101876564,
+      "size": 64
+    },
+    "c-api/journal": {
+      "mode": 448,
+      "inode": 101876565,
+      "size": 96
+    },
+    "c-api/journal/.ck-copy-journal-3356e630379200000000000000000000-0": {
+      "mode": 384,
+      "inode": 101876568,
+      "size": 391,
+      "sha256": "c78019791004ecc28913657575461186dedc444c198fdebde1c5a161d3f07d97"
+    },
+    "c-api/source": {
+      "mode": 448,
+      "inode": 101876563,
+      "size": 128
+    },
+    "c-api/source/held-input": {
+      "mode": 384,
+      "inode": 101876566,
+      "size": 12,
+      "sha256": "c41908c33a49fcd0b0b40a6a1cfdda76b415df354a7f41c10f54f01b79521571"
+    },
+    "c-api/source/input": {
+      "mode": 384,
+      "inode": 101876567,
+      "size": 8,
+      "sha256": "98f059308e647d8fe178114f3f6796e3408bb08ba05c25dc01b25fb7426810ee"
+    },
+    "native": {
+      "mode": 448,
+      "inode": 101876539,
+      "size": 192
+    },
+    "native/destination": {
+      "mode": 448,
+      "inode": 101876552,
+      "size": 96
+    },
+    "native/destination/rename-output": {
+      "mode": 384,
+      "inode": 101876561,
+      "size": 14,
+      "sha256": "afe565e92c9bd1797e8e79256964bc6484e7480d78c491a0195c5931823d191d"
+    },
+    "native/moved-destination": {
+      "mode": 448,
+      "inode": 101876541,
+      "size": 288
+    },
+    "native/moved-destination/copy": {
+      "mode": 416,
+      "inode": 101876545,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992"
+    },
+    "native/moved-destination/copy-acl": {
+      "mode": 416,
+      "inode": 101876547,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992"
+    },
+    "native/moved-destination/held-parent-output": {
+      "mode": 416,
+      "inode": 101876553,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992"
+    },
+    "native/moved-destination/occupied-directory": {
+      "mode": 448,
+      "inode": 101876551,
+      "size": 64
+    },
+    "native/moved-destination/occupied-link": {
+      "mode": 493,
+      "inode": 101876550,
+      "size": 4,
+      "link": "copy"
+    },
+    "native/moved-destination/original-publication": {
+      "mode": 416,
+      "inode": 101876555,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992",
+      "independently_verified_xattrs": {
+        "com.ck.fs.probe": "937276188d642b362cc6bfd67b73c894602774975cd0c4dce661cc8ce8e36cd5",
+        "com.apple.ResourceFork": "c8f7eae122c6203a6ad69ad2cfd315fcc2303b216e425f08b78fa6cf1b9f2e74"
+      }
+    },
+    "native/moved-destination/reopen-gap": {
+      "mode": 416,
+      "inode": 101876557,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992",
+      "independently_verified_xattrs": {
+        "com.ck.fs.probe": "937276188d642b362cc6bfd67b73c894602774975cd0c4dce661cc8ce8e36cd5",
+        "com.apple.ResourceFork": "c8f7eae122c6203a6ad69ad2cfd315fcc2303b216e425f08b78fa6cf1b9f2e74"
+      }
+    },
+    "native/private-stage": {
+      "mode": 448,
+      "inode": 101876559,
+      "size": 96
+    },
+    "native/private-stage/intended-retained": {
+      "mode": 384,
+      "inode": 101876560,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992"
+    },
+    "native/sources": {
+      "mode": 448,
+      "inode": 101876540,
+      "size": 128
+    },
+    "native/sources/held-original": {
+      "mode": 416,
+      "inode": 101876542,
+      "size": 26,
+      "sha256": "5cc0bef100b2053cc85bcded8dcf18fe79518b32637379852464bd6bf4c4e992"
+    },
+    "native/sources/input": {
+      "mode": 384,
+      "inode": 101876544,
+      "size": 19,
+      "sha256": "2800380a07d6cbd349e4f41bb13e0c3ccca19d1a8744a8526aaa26f4eca29549"
+    }
+  },
+  "native_result": [
+    "PASS held_source_clone_survives_source_name_substitution_and_preserves_test_channels",
+    "PASS clone_changes_privilege_bits_and_inherits_acl_even_with_CLONE_ACL",
+    "PASS clone_copy_on_write_isolation",
+    "PASS occupied_file_symlink_directory_are_not_replaced",
+    "PASS held_destination_parent_does_not_retarget_to_replacement_path",
+    "PASS COUNTEREXAMPLE_equal_bytes_and_metadata_do_not_prove_created_destination_identity",
+    "PASS COUNTEREXAMPLE_private_stage_plus_RENAME_EXCL_can_publish_substituted_inode",
+    "OBSERVATION file_fullsync=0 errno=0 directory_fsync=0 errno=0 directory_fullsync=0 errno=0; not power_loss_qualification",
+    "PASS native_flush_calls_accepted_without_claiming_physical_durability",
+    "RESULT 8 checks passed; strong publication NOT qualified; fixture retained for independent inspection"
+  ],
+  "c_api_result": [
+    "ABI 0.5 library=0.5.0",
+    "PASS installed_C_held_entry_survives_same_name_substitution",
+    "PASS installed_C_additive_headers_and_symbols_link_no_native_support_inferred",
+    "PASS installed_C_private_journal_root_preparation_finish_and_drain",
+    "PASS installed_C_Mac_copy_refuses_publication_without_source_loss_or_false_preservation_claim",
+    "PASS installed_C_readonly_recovery_of_actual_refused_copy_journal",
+    "RESULT 5 checks passed; no positive Mac copy/move/resume qualification"
+  ],
+  "not_qualified": [
+    "positive Mac copy/move/publication",
+    "fresh authority after restart",
+    "directory publication",
+    "cross-volume transfer",
+    "case-insensitive APFS",
+    "sanitizers",
+    "full consumer/UI integration",
+    "physical power loss"
+  ],
+  "retained_outputs": {
+    "sdk": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/sdk",
+    "probe-build": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/probe-build",
+    "consumer-build": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/consumer-build",
+    "immutable_source_snapshot": "/Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/source"
+  },
+  "temporary_cleanup": "Removed task-owned producer build and PRO-BLADE fixture tree after durable receipts and independent inspection. Retained current immutable source cohort, installed SDK, probe and consumer executables; unrelated task roots unchanged.",
+  "evidence_file_sha256": {
+    "source-manifest.json": "17fb7e4996bc144b5b07880b91f2f0245482d25a156960f352bd7d37a5528e3d",
+    "configure.log": "583e47d2a50261f47b5e89a999d34c45034090166dbf1c45f69007c5a16786c9",
+    "native-run.log": "2aeb8f964fa71b49fdb24e3d7dcd56b84f7ee665948cdc0bb1dbad49ae357fdd",
+    "consumer-test.log": "8ffd5bf0a4dcdcd8cdcb19e4e24d91109780525f1ce334a36f8ce4539bfa6421",
+    "probe-build.log": "7b228cad6902314b6c974892ae3611c3572ab7a1d02523c9e5ca2088ca370e96",
+    "consumer-loader.log": "869a56b12b62ca5a5f033928b91d0bb14fc4bf2555a3dc3fe0364fbc18592b73",
+    "c-api-run.log": "c14ab9e96467ec872c3e2da0dce2d6bbf97c89fbbb8a385d7a43d59f7d4af673",
+    "install.log": "808030fc96e7258a6a4f56d5069ef112cdbfc41b63d1f0ebffb29cc310c28e99",
+    "probe-build-2.log": "7245b49fe1b3a6ab953a715a86f94901a6e072b1b88fa160df0e2bb44a894ba5",
+    "build.log": "57660df52f42138e1647f9e1294d06185c1857a8317984a5023761271a85e0c4"
+  }
+}

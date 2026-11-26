@@ -1,0 +1,12 @@
+{
+  "task_root": "/home/klukas/tmp/ckfs-preservation-20261114-6b28",
+  "no_active_task_test_process": true,
+  "source_matches_retained_mac_snapshot": true,
+  "remaining_fixture_files": {
+    "fixtures/reviewed-tree-tests.f97BCd/s/a": {
+      "size": 7,
+      "sha256": "ed7002b439e9ac845f22357d822bac1444730fbdb6016d3ec9432297b9ec9f73"
+    }
+  },
+  "cleanup": "Removed completed task-owned remote source, builds, fixtures and scratch after saving logs and matching manifests."
+}

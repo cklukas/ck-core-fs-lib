@@ -1,0 +1,33 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build
+[1/2] Building CXX object CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o
+FAILED: CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o 
+/usr/bin/c++ -DCK_FS_INTERNAL_TEST_HOOKS=1 -DCK_FS_LEGACY_NATIVE_TEST_OBSERVERS -I/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/src/files -I/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/include -O3 -DNDEBUG -std=c++20 -arch arm64 -UNDEBUG -Wall -Wextra -Wpedantic -Werror -MD -MT CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o -MF CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o.d -o CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o -c /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/tests/publication_preflight_tests.cpp
+In file included from /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/tests/publication_preflight_tests.cpp:3:
+In file included from /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/src/files/publication_receipt.hpp:4:
+In file included from /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/src/files/directory_cursor.hpp:5:
+In file included from /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/src/files/file_metadata.hpp:5:
+In file included from /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/src/files/observation.hpp:7:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/string:612:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/allocate_at_least.h:14:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/allocator_traits.h:302:5: error: no matching function for call to '__construct_at'
+  302 |     std::__construct_at(__p, std::forward<_Args>(__args)...);
+      |     ^~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__vector/vector.h:935:21: note: in instantiation of function template specialization 'std::allocator_traits<std::allocator<ck::files::NativeName>>::construct<ck::files::NativeName, 0>' requested here
+  935 |     __alloc_traits::construct(this->__alloc_, std::__to_address(__pos));
+      |                     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__vector/vector.h:1361:7: note: in instantiation of member function 'std::vector<ck::files::NativeName>::__construct_at_end' requested here
+ 1361 |       __construct_at_end(__new_size - __current_size);
+      |       ^
+/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/tests/publication_preflight_tests.cpp:195:51: note: in instantiation of member function 'std::vector<ck::files::NativeName>::resize' requested here
+  195 |     move.sources.resize(1);move.destination_names.resize(1);
+      |                                                   ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__memory/construct_at.h:43:58: note: candidate template ignored: substitution failure [with _Tp = ck::files::NativeName, _Args = <>]: no matching constructor for initialization of 'ck::files::NativeName'
+   42 | template <class _Tp, class... _Args, class = decltype(::new(std::declval<void*>()) _Tp(std::declval<_Args>()...))>
+      |                                                                                    ~~~
+   43 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX20 _Tp* __construct_at(_Tp* __location, _Args&&... __args) {
+      |                                                          ^
+1 error generated.
+ninja: build stopped: subcommand failed.

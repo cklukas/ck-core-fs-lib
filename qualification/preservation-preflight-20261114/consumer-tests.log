@@ -1,0 +1,9 @@
+Test project /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build
+    Start 1: installed_preflight_v1_v2
+1/2 Test #1: installed_preflight_v1_v2 ........   Passed    0.61 sec
+    Start 2: installed_c_consumer
+2/2 Test #2: installed_c_consumer .............   Passed    0.15 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.76 sec

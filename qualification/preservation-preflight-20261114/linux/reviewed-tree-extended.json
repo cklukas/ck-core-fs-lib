@@ -1,0 +1,11 @@
+{
+  "start": 1794668287.7934637,
+  "end": 1794668300.0724688,
+  "elapsed": 12.279006242752075,
+  "exit": 1,
+  "command": [
+    "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests"
+  ],
+  "outer_timeout_seconds": 600,
+  "internal_checks": "unchanged original executable; no source, assertions or internal step bounds changed"
+}

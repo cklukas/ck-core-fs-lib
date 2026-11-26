@@ -1,0 +1,19 @@
+{
+  "start": 1794667118.795464,
+  "end": 1794667121.410895,
+  "elapsed": 2.615431070327759,
+  "command": [
+    "cmake",
+    "-S",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source",
+    "-B",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/production",
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBUILD_TESTING=OFF",
+    "-DCK_CORE_FS_BUILD_BROWSER=OFF",
+    "-DCMAKE_INSTALL_PREFIX=/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/sdk"
+  ],
+  "exit": 0
+}

@@ -1,0 +1,17 @@
+{
+  "start": 1794667459.6649852,
+  "end": 1794667461.465197,
+  "elapsed": 1.8002128601074219,
+  "command": [
+    "cmake",
+    "-S",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-source",
+    "-B",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_PREFIX_PATH=/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/sdk"
+  ],
+  "exit": 1
+}

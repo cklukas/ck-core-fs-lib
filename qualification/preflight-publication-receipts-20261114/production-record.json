@@ -1,0 +1,7 @@
+{
+  "start": 1794664251.3798668,
+  "end": 1794664317.8069718,
+  "elapsed": 66.42710494995117,
+  "target": "Release BUILD_TESTING=OFF browser=OFF, -j4, installed SDK",
+  "exit": 0
+}

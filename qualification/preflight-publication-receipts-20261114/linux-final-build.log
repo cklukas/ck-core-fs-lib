@@ -1,0 +1,10 @@
+[1/10] Building CXX object CMakeFiles/ck_core_fs_engine.dir/src/files/publication_receipt.cpp.o
+[2/10] Building CXX object CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o
+[3/10] Linking CXX static library libck_core_fs_engine.a
+[4/10] Linking CXX executable ck_fs_publication_preflight_tests
+[5/10] Linking CXX executable ck_fs_preflight_lifetime_tests
+[6/10] Linking CXX executable ck_fs_native_copy_source_close_linux_tests
+[7/10] Linking CXX executable ck_fs_native_archive_write_job_tests
+[8/10] Linking CXX shared library libck-core-fs-lib.so.0.5.0
+[9/10] Creating library symlink libck-core-fs-lib.so.0.5 libck-core-fs-lib.so
+[10/10] Linking C executable ck_fs_preflight_c11

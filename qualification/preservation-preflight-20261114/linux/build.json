@@ -1,0 +1,41 @@
+{
+  "start": 1794666817.0845854,
+  "end": 1794666821.939989,
+  "elapsed": 4.85540509223938,
+  "commands": [
+    [
+      "cmake",
+      "-S",
+      "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source",
+      "-B",
+      "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DCMAKE_CXX_FLAGS_DEBUG=-O0 -g0",
+      "-DBUILD_TESTING=ON",
+      "-DCK_CORE_FS_BUILD_BROWSER=OFF",
+      "-DCK_CORE_FS_NATIVE_TEST_ROOT=/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures"
+    ],
+    [
+      "cmake",
+      "--build",
+      "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build",
+      "--parallel",
+      "3",
+      "--target",
+      "ck_fs_publication_preflight_tests",
+      "ck_fs_preflight_c11",
+      "ck_fs_preflight_lifetime_tests",
+      "ck_fs_regular_metadata_tests",
+      "ck_fs_verified_copy_retry_tests",
+      "ck_fs_reviewed_tree_plan_tests",
+      "ck_fs_job_lifecycle_tests",
+      "ck_fs_native_sync_coordinator_tests",
+      "ck_fs_native_sync_resolution_tests",
+      "ck_fs_native_legacy_batch_drain_linux_tests",
+      "ck_fs_native_operation_jobs_tests"
+    ]
+  ],
+  "exit": 1
+}

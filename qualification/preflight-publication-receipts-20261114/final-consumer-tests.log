@@ -1,0 +1,17 @@
+Test project /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/consumer-build
+    Start 1: installed_c_consumer
+1/1 Test #1: installed_c_consumer .............   Passed    0.25 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.26 sec
+preflight C11: exact input, no-replace observation, negative capabilities, slot bound, cancel/drain passed
+ABI 0.5 library=0.5.0
+PASS installed_C_held_entry_survives_same_name_substitution
+PASS installed_C_preflight_detects_substituted_source_without_mutation
+PASS installed_C_additive_headers_and_symbols_link_no_native_support_inferred
+PASS installed_C_private_journal_root_preparation_finish_and_drain
+PASS installed_C_Mac_copy_refuses_publication_without_source_loss_or_false_preservation_claim
+PASS installed_C_preflight_refusal_creates_no_copy_journal
+RESULT 6 checks passed; no positive Mac copy/move/resume qualification
+PASS independent inspection: original+foreign bytes preserved; destination and journal empty

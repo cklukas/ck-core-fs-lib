@@ -1,0 +1,86 @@
+Internal ctest changing into directory: /home/klukas/tmp/ckfs-preflight-20261114-9c41/build
+Test project /home/klukas/tmp/ckfs-preflight-20261114-9c41/build
+      Start   2: publication_preflight_contract
+ 1/37 Test   #2: publication_preflight_contract ..........................   Passed    0.01 sec
+      Start   6: preflight_nonjoining_lifetime
+ 2/37 Test   #6: preflight_nonjoining_lifetime ...........................   Passed    0.01 sec
+      Start   7: preflight_c11_native
+ 3/37 Test   #7: preflight_c11_native ....................................   Passed    0.15 sec
+      Start  28: native_copy_source_close_linux_upstream-protocol-oom
+ 4/37 Test  #28: native_copy_source_close_linux_upstream-protocol-oom ....   Passed    0.01 sec
+      Start  29: native_copy_source_close_linux_upstream-finalizer-oom
+ 5/37 Test  #29: native_copy_source_close_linux_upstream-finalizer-oom ...   Passed    0.00 sec
+      Start  30: native_copy_source_close_linux_success
+ 6/37 Test  #30: native_copy_source_close_linux_success ..................   Passed    0.11 sec
+      Start  31: native_copy_source_close_linux_cancel
+ 7/37 Test  #31: native_copy_source_close_linux_cancel ...................   Passed    0.06 sec
+      Start  32: native_copy_source_close_linux_eio
+ 8/37 Test  #32: native_copy_source_close_linux_eio ......................   Passed    0.10 sec
+      Start  33: native_copy_source_close_linux_eio-cancel
+ 9/37 Test  #33: native_copy_source_close_linux_eio-cancel ...............   Passed    0.05 sec
+      Start  34: native_copy_source_close_linux_eio-prior
+10/37 Test  #34: native_copy_source_close_linux_eio-prior ................   Passed    0.10 sec
+      Start  35: native_copy_source_close_linux_eio-prior-oom
+11/37 Test  #35: native_copy_source_close_linux_eio-prior-oom ............   Passed    0.11 sec
+      Start  36: native_copy_source_close_linux_eio-prior-oom-cancel
+12/37 Test  #36: native_copy_source_close_linux_eio-prior-oom-cancel .....   Passed    0.05 sec
+      Start  37: native_copy_source_close_linux_close-oom
+13/37 Test  #37: native_copy_source_close_linux_close-oom ................   Passed    0.10 sec
+      Start  38: native_copy_source_close_linux_close-oom-cancel
+14/37 Test  #38: native_copy_source_close_linux_close-oom-cancel .........   Passed    0.06 sec
+      Start  39: native_copy_source_close_linux_protocol-oom
+15/37 Test  #39: native_copy_source_close_linux_protocol-oom .............   Passed    0.06 sec
+      Start 182: native_archive_positive
+16/37 Test #182: native_archive_positive .................................   Passed    0.84 sec
+      Start 183: native_archive_partial
+17/37 Test #183: native_archive_partial ..................................   Passed    0.87 sec
+      Start 184: native_archive_cancel
+18/37 Test #184: native_archive_cancel ...................................   Passed    0.20 sec
+      Start 185: native_archive_cancel-before
+19/37 Test #185: native_archive_cancel-before ............................   Passed    0.14 sec
+      Start 186: native_archive_cancel-after-publish
+20/37 Test #186: native_archive_cancel-after-publish .....................   Passed    0.84 sec
+      Start 187: native_archive_occupied
+21/37 Test #187: native_archive_occupied .................................   Passed    0.64 sec
+      Start 188: native_archive_resize
+22/37 Test #188: native_archive_resize ...................................   Passed    0.19 sec
+      Start 189: native_archive_write
+23/37 Test #189: native_archive_write ....................................   Passed    0.19 sec
+      Start 190: native_archive_flush
+24/37 Test #190: native_archive_flush ....................................   Passed    0.19 sec
+      Start 191: native_archive_publish
+25/37 Test #191: native_archive_publish ..................................   Passed    0.64 sec
+      Start 192: native_archive_close
+26/37 Test #192: native_archive_close ....................................   Passed    0.65 sec
+      Start 193: native_archive_close-oom
+27/37 Test #193: native_archive_close-oom ................................   Passed    0.59 sec
+      Start 194: native_archive_observation-close
+28/37 Test #194: native_archive_observation-close ........................   Passed    0.64 sec
+      Start 195: native_archive_observation-close-oom
+29/37 Test #195: native_archive_observation-close-oom ....................   Passed    0.59 sec
+      Start 196: native_archive_first-enospc-close-oom
+30/37 Test #196: native_archive_first-enospc-close-oom ...................   Passed    0.22 sec
+      Start 197: native_archive_invalid
+31/37 Test #197: native_archive_invalid ..................................   Passed    0.14 sec
+      Start 198: native_archive_root-overlap
+32/37 Test #198: native_archive_root-overlap .............................   Passed    0.16 sec
+      Start 199: native_archive_journal-write
+33/37 Test #199: native_archive_journal-write ............................   Passed    0.16 sec
+      Start 200: native_archive_post-link-file-flush
+34/37 Test #200: native_archive_post-link-file-flush .....................   Passed    0.77 sec
+      Start 201: native_archive_post-link-parent-flush
+35/37 Test #201: native_archive_post-link-parent-flush ...................   Passed    1.61 sec
+      Start 202: native_archive_crash-before-publish
+36/37 Test #202: native_archive_crash-before-publish .....................   Passed    1.55 sec
+      Start 203: native_archive_crash-after-publish
+37/37 Test #203: native_archive_crash-after-publish ......................   Passed    0.65 sec
+
+100% tests passed, 0 tests failed out of 37
+
+Label Time Summary:
+allocation-failure    =   0.82 sec*proc (12 tests)
+finalization          =   0.82 sec*proc (12 tests)
+linux                 =   0.82 sec*proc (12 tests)
+native                =   0.82 sec*proc (12 tests)
+
+Total Test time (real) =  13.50 sec

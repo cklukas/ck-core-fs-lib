@@ -1,0 +1,8 @@
+[1/8] Building C object legacy/CMakeFiles/ck_core_fs_installed_consumer.dir/main.c.o
+[2/8] Linking C executable legacy/ck_core_fs_installed_consumer
+[3/8] Building C object CMakeFiles/preflight_installed.dir/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/tests/preflight_c11.c.o
+[4/8] Linking C executable preflight_installed
+[5/8] Building C object audit/CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o
+[6/8] Linking C executable audit/darwin_publication_probe
+[7/8] Building C object audit/CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o
+[8/8] Linking C executable audit/darwin_c_api_audit

@@ -1,0 +1,193 @@
+{
+  "date": "2026-11-14",
+  "scope": "Preliminary preservation preflight V2 and operation-consumer admission; no new native mutation capability",
+  "source_head": "f329b3cb3b90d078079eb8084f03471e811ad232",
+  "uncommitted_changes": true,
+  "source_manifest_sha256": "65b8543b26b74040d63c090ae0310b8e5e30c5de6d06faa5ff061463c21c581c",
+  "same_source_bytes_mac_linux": true,
+  "current_code_matches_snapshot": true,
+  "c_api": "ABI 0.5 unchanged; V1 functions/layout/version unchanged; optional preservation V2 start/poll/version; achieved_fields always zero",
+  "consumer_coverage": [
+    "regular copy batch",
+    "legacy tree copy/copy-based move",
+    "cross-volume move batch; distinct same-volume rename retained",
+    "reviewed tree execution",
+    "verified-prefix retry",
+    "native sync coordinator",
+    "native named resolution",
+    "legacy C root preparation deferred until admission; archive already gated"
+  ],
+  "mac": {
+    "provider": "case-sensitive APFS, ownership enabled, ordinary user, PRO-BLADE fixtures",
+    "selected_checks": "13 unique CTests passed across initial run plus focused corrected/extended-fixture reruns",
+    "installed_ctest": "2/2: legacy C consumer and C11 V1/V2 native preflight",
+    "installed_audit": "6/6",
+    "independent_inspection": "Original and same-name foreign bytes preserved; destination and journal empty",
+    "actual_loaded_sdk_verified": true
+  },
+  "linux": {
+    "provider": "rpi4 ext4 rw,noatime; Debug -O0 -g0, -j3",
+    "ctest": "48/49 passed; reviewed_tree_plan exceeded the original 180s CTest timeout",
+    "separate_full_tree": {
+      "start": 1794668410.5295427,
+      "end": 1794668651.0166593,
+      "elapsed": 240.48711729049683,
+      "exit": 0,
+      "command": [
+        "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests"
+      ],
+      "outer_timeout_seconds": 600,
+      "fixture_root": "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures",
+      "internal_checks": "Unchanged original executable; CTest fixture environment; no concurrent task tests; no assertions or internal step bounds changed"
+    },
+    "full_tree_checks": 796,
+    "first_extended_run": "Preserved journal_root.mount_root refusal while other fixtures were still active; serialized original-environment rerun passed. Interference is a possible explanation, not a proven root cause. No guard was bypassed.",
+    "coverage": "Positive copy/metadata/sync/named-resolution/tree/prefix retry, whole-batch late blocker, cancellation, close/OOM, source preservation and worker draining"
+  },
+  "build": {
+    "mac_production": {
+      "start": 1794667121.516277,
+      "end": 1794667417.3904,
+      "elapsed": 295.8741228580475,
+      "command": [
+        "cmake",
+        "--build",
+        "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/production",
+        "--parallel",
+        "4"
+      ],
+      "exit": 0
+    },
+    "mac_production_translation_units": 127,
+    "mac_production_steps": 132,
+    "mac_final_freshness": {
+      "start": 1794667459.198556,
+      "end": 1794667459.574531,
+      "elapsed": 0.3759751319885254,
+      "command": [
+        "cmake",
+        "--build",
+        "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/production",
+        "--parallel",
+        "4"
+      ],
+      "exit": 0
+    },
+    "timing_analysis": "Previous comparable normal Release OFF/browser OFF -j4 clean build: 66.43 s including configure/install. Current production compilation: 295.87 s; all 127 TUs compiled in a fresh output directory, no compiler launcher/cache reuse. Mac load reached 212 with unrelated active tasks; outputs and source hashes verified. Initial unknown target/source-staging harness errors and model-test compile/link mistakes corrected and retained. Test CMake dependency updated during the first Linux build; final regeneration rebuilt/relinked the matching cohort. Linux lifecycle took 131.15 s; full tree took 240.49 s with unchanged internal checks, explaining why its 180 s CTest budget was insufficient for this Debug run."
+  },
+  "outputs": {
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/sdk/lib/libck-core-fs-lib.0.5.0.dylib": {
+      "sha256": "8e9b2206279617c772f005855f58dbd3374f000d2ed527e609cd5bb8986ebec7",
+      "mtime_utc": "2026-11-14T14:43:37+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/preflight_installed": {
+      "sha256": "52223dbb9dbd094825a6555ad9c2fff861cc0344454dd50466de01cdc3078b7e",
+      "mtime_utc": "2026-11-14T14:45:05.720688+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/legacy/ck_core_fs_installed_consumer": {
+      "sha256": "01ab8fa40bfd1ee31cb3d47d9b8418e384501d58c16d81b1b08743d3e8db7122",
+      "mtime_utc": "2026-11-14T14:45:05.316795+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/audit/darwin_c_api_audit": {
+      "sha256": "a8017a72098e48a4351952beaedf0b4b1ad7a99b4fa9e3d3441e3af33177dd55",
+      "mtime_utc": "2026-11-14T14:45:06.208096+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_publication_preflight_tests": {
+      "sha256": "87c650704f0ec81782c73064259bf1d1a41d28d2cb13cbad87fe954a0e192df6",
+      "mtime_utc": "2026-11-14T14:44:59.523134+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests": {
+      "sha256": "373894f7eb51ee22159fe79a70f3071f39a95288c7772870209c0969b55a6dd6",
+      "mtime_utc": "2026-11-14T14:39:22.688950+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_tests": {
+      "sha256": "51ab871ad031b091db7c916209954d76302d908281ab7420504441eedd160080",
+      "mtime_utc": "2026-11-14T14:40:09.861706+00:00"
+    }
+  },
+  "preserved_failures": [
+    "Initial build target-name and installed-audit staging/private-mode harness errors",
+    "Mac prepared-root retry fixture expected an attempt journal; corrected to assert its absence under early refusal",
+    "Move-model test compile/link harness errors corrected",
+    "Linux full-tree CTest timeout and first extended-run witness refusal; unchanged serialized executable passed"
+  ],
+  "remaining_gates": [
+    "Complete source inventory, destination replay, space/stability preflight",
+    "Darwin created-object publication remains Unsupported; no positive Mac transfer qualification",
+    "Interrupted-move/repeated-request reconciliation remains B-03",
+    "No Windows native, sanitizer, power-loss or GUI qualification"
+  ],
+  "gui": "Separate internal repository, master, no remote or GUI target; deferred",
+  "cleanup": "Completed: task-owned Mac producer/test builds and PRO-BLADE fixtures removed; remote task removed after saving evidence and verifying matching source. Retained frozen Mac source snapshot, current normal installed SDK and small C consumers. Earlier frozen qualification inputs and unrelated work preserved.",
+  "evidence": {
+    "c11-test.json": "34d24b6f1a5f48c13ff6a340c63e955be4bfb45f82a6c11bced87732bc0e13df",
+    "final-build.json": "7643c3213cc9906f74a8b8764cd7494700f9177c76828913261ec25c4136effd",
+    "retry-build.log": "a0f1e8091fdea45eb4db26972527f00b8bd7f1b8563f4ce7ebd40f0a50a3c861",
+    "production-freshness.json": "3591cdad821769cec3448371b47dded29316dee2e0ab671c56466b85c4bee5c8",
+    "installed-audit.json": "b28866bfe7effac426c54c93ef69f82e89bac17d03abc34b9e1f12d4c2863fc4",
+    "mac-tests.log": "9da26fd08498b23808d0ffa213e059f9630815ca690de26f2b66c036c84ca30d",
+    "build-corrected.log": "64158e7b9c0c5e5efa9eb0ba2bd6f06af9b6123c8aa5e3ab43b45aef5e0f5c06",
+    "loaded-libraries.log": "f75aec957c11b3f43b83e8c940a144413df9583953324f86fc76180e5c0a31e5",
+    "production-install.log": "5fef7a71411cfa932aad64ad4b0554b39fe60b46dcab2107c28be303591e1947",
+    "retry-build.json": "694841b060d0d70e2e268c49b9d0cce52076f9b2b357d9ff0d348f8ed6283958",
+    "move-model-test.json": "21976b31ab80a1993db9a255abbd003e6cb76ba75adeea08e226f1f34f107cfd",
+    "outputs.json": "13674ec7679c84721470d6e236d477d241531f3c7a5188448ad365294f861153",
+    "consumer-config-fixed.log": "ae2ab643b45855b1e97af45cd4f14d93eadd8cf4d90626b1f1bff048eb6d582c",
+    "retry-test.log": "585cc03e23c411427d9ea345ed6c7f6225c6a6890a8187b02f16c9752ee83b26",
+    "production-freshness.log": "32704845de566f06e097d724070e9bd97f52d9e33099fd409eae0fed70274c64",
+    "c11-test.log": "8e90071e895d4634905cf6f7f26f1d6faaaa70107deb9828ba8fc3ac3c4edeb7",
+    "move-model-fixed-build.json": "d328d28dd6e518314d2963845616b068094c1a2c3ab265170dc7be40514aa245",
+    "independent-fixture-inspection.json": "2e6da52bdf090f4a3a567efa541a6f4357f1cc83da884bf21deb9328ea54d816",
+    "consumer-config-fixed.json": "3352921402b2b8b395177c1b9358db04bcdf66e2abbc862d1f19900f404a209d",
+    "consumer-tests.json": "ca941ab1104098c1df299b71e9178a925023b94d3b44c2afd6d733f918ede379",
+    "mac-production-ninja.log": "1b3c93f57560023cc76d5ceba5ab387fa37a68b3a25afe2e90bcf66982f672a9",
+    "mac-build-ninja.log": "386632b39d2d68d288b8cdd260e03cd388dec8a916dddf92f4bbdd4cebd3ef88",
+    "c11-build.json": "91fff8ba7c4ddc88736026cad10c80c711cb41fef083892059f795ad209ff2f6",
+    "final-build.log": "70c12240e43ef5a5cfdd03d356dd52c5047c10bf47c31bf9c77edd449d90f013",
+    "production-build.log": "7bf7c9d8fb5e15867146abaca8af9601a6ab1906fbd7dd75809432814fd8856d",
+    "c11-build.log": "2de858d4f646b2897c71b48d1f171d368b734fbd322793d5b7771bdb0748ecda",
+    "production-config.json": "b8036d7783b4e9f1da0cf2eb544763f8ab9638a7fad5026845dbf60a293c1fc7",
+    "retry-test.json": "0dba8e1709ee3d2f85777e9071f9dbb8dc5318938f1109a30ba6ce550fe91662",
+    "consumer-build.log": "01a2bb7f9686ceba4dc527e84d2cea08ed54c68f783c6019713acf445e26f3fb",
+    "build-corrected.json": "702e0a385f29d9919d047d97c844bbde8bb2d58eb6bdf3a6d80642d3bbe22722",
+    "installed-audit-fixed.log": "1acd29c3d6358fc303dca278f90c5f01c70ab768e15c71c52648436a1e7c2a24",
+    "installed-audit.log": "dd0117e910a6475d6d86f879777275c30234f7783ab799c7f85275dc0141e1f7",
+    "consumer-build.json": "207c00441df4c134d2b19386d36936e0086e4f7b55c2ab50851ffb0c9b10ca50",
+    "move-model-fixed-build.log": "075d6989e59692f94849bd129b60ff3d43b24ceaf358f0321ea6160fb718c9ab",
+    "production-build.json": "8e63a79101f9358ecf745574cf20462a1604c29d7bdea28b0cbeb5fa87d4beae",
+    "move-model-build.json": "f8d114c382e22eb4c65d9ed8b4b5f39626ca4b6d34e6da371e601c75ca2f169d",
+    "syntax.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "consumer-config.json": "6a302747f7533f586056c0d80fdc7ab2d446b8c0faee48ce1f897c3fb64328ee",
+    "move-model-build.log": "d68e7b10b44f601364c8043103bc3e7b53e52607c9d6870a18f8cfe9a9ce3177",
+    "consumer-tests.log": "6025e72faa482d33a4d4083bbc86b3770c49f790cd8a3c32063a903633999ad6",
+    "environment.json": "3ca98ef808ddcb295158f26979deb7f6f4acd01672aa1b5a0e9f17bd5cfa93e0",
+    "test-syntax.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-final.json": "65b8543b26b74040d63c090ae0310b8e5e30c5de6d06faa5ff061463c21c581c",
+    "consumer-config.log": "1f7e42acbfb4ba81b7a123c42107b8812becfd00b8dcb820bad244fe23d4d07d",
+    "installed-audit-fixed.json": "09a89e2fc83ae25ee04c72402ce1df13ee83228317af0e9f35f6ee214c7176d4",
+    "production-install.json": "6fd0335d549c1c56c2c5deec3e53473559b149e38f572931090838b270e98dbd",
+    "build.json": "7fe872527f91c886c1475958bc1a48999d99ce846821150aa8caf13d2be4d634",
+    "mac-tests.json": "aa24549664c4301b063d27e6cc85ab6232b8118195d24872ecb9e56c7e85582c",
+    "move-model-test.log": "be3d07d2b9ce6d1c23431a917d04f1d3e5586ef625e44b0ccc0d43b77b0deaac",
+    "production-config.log": "022d10cbaeafcd0ffd58ee0679872b739485b044fc19458835456f6b6b3e8df7",
+    "build.log": "d7b00a5f3e472fefa5515a8e38b25275c9debdb94f09e921895896b7f73dd80b",
+    "linux/final-build.json": "a422631c2a6ae4b6f3a8fe92faa93542bb61873c7fd2df4b31fd6c6ac13d783e",
+    "linux/build-corrected.log": "26b7523504cf65676064c1c4ab33a69f73a37a65c4c2fea52419b2e22d02edf4",
+    "linux/tests.json": "e6ba9e3965325e6b4dcfc44689511b941a32f70774def4713539488134e5fcd0",
+    "linux/outputs.json": "cec50f285e5e92af6d70c3211e10361e9f0d7921c42a0f4ad86fe64f62891ec5",
+    "linux/final-build.log": "5e4633d1dbb00d47b6705cd1b14623c201328d8b2c4c61512acca9bea71126c7",
+    "linux/ctest-details.log": "368e3e175e31da952e272e88cd13f5cf37503f7de5c161dd94842c47c0e40b29",
+    "linux/reviewed-tree-isolated.log": "868885003448cd634191d8853c1a222a25f2a3d45b70fa8adb86a602e0eeec1e",
+    "linux/reviewed-tree-extended.json": "0619d8fb4a961e613e8cba8666d277f3885162793109957d810d533a0f801e24",
+    "linux/build-corrected.json": "9beb68426667be3ad3ba62b07fc00de5aeed9fee05206c09f4209c6893cc76cc",
+    "linux/tests.log": "156472c3892980a8145da94e9fe08498eba280540d1d9903fbbe4e1dcda9b9fb",
+    "linux/reviewed-tree-extended.log": "9b3b8b1429ea8ff1d023096536723a0a80c9e35c428e7b98047a9691c0234623",
+    "linux/fixture-cleanup.json": "85f4c4b95ab9a864cf9218053bbb1186976188c8c1ec4d107d3be2c033377930",
+    "linux/build-ninja.log": "eda39dd96039d64a9b13f3c52071bf6aea9f5d760cd96804ea6b78a83b421454",
+    "linux/environment.json": "9dcc8f9d758de6db278073d4f58dbe68a7df89e13323fc4229ea8d1f654f20bb",
+    "linux/reviewed-tree-isolated.json": "bb3e1d0353c3c85569d742542f13d920d36c497f7cb808f6b7e2134945c54554",
+    "linux/source-final.json": "65b8543b26b74040d63c090ae0310b8e5e30c5de6d06faa5ff061463c21c581c",
+    "linux/build.json": "02cffe724e11456542bb81d8b7ca8f823b6ce028dc01302daa3868a5e8c31d13",
+    "linux/build.log": "0d85b3641f386d55826fc1fb53a5eac4a636a03d08b949ccdb6766c983201981"
+  }
+}

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_operation_copy_job.hpp"
+#include "publication_receipt.hpp"
+#include "transfer_preflight.hpp"
 
 #include "directory_cursor.hpp"
 #include "metadata_capture_job.hpp"
@@ -129,6 +131,7 @@ struct NativeOperationCopyJob::State final {
     std::unique_ptr<OpenedEntry> staging;
     std::optional<std::array<std::byte, 32>> content_digest;
     std::optional<NativeDurableIdentity> published_identity;
+    std::optional<SameObjectPublicationReceipt> publication_receipt;
     std::optional<BasicMetadata> finalized_metadata;
     StagingNamespace staging_namespace = StagingNamespace::Named;
     bool source_exclusion = false;
@@ -269,7 +272,7 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
             record.state == OperationJournalState::SourceRemovalIntended ||
             record.state == OperationJournalState::SourceRetired ||
             record.state == OperationJournalState::Complete) {
-            if (!state->staging)
+            if (!state->staging || !state->publication_receipt)
                 return Observation<bool>::unavailable(ObservationState::Unknown,
                     {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::UnqualifiedIdentity),
                      "native_operation_copy.journal_published_handle"});
@@ -282,8 +285,10 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
                     metadata.value() ? NativeError{ErrorDomain::Adapter,
                         static_cast<std::int64_t>(AdapterError::MetadataChanged),
                         "native_operation_copy.journal_published"} : metadata.unavailable_detail()->error);
+            if (compare_identity(state->publication_receipt->object(), *metadata.value()->identity.value()) != IdentityComparison::Same)
+                return rejected<bool>(AdapterError::UnqualifiedIdentity, "native_operation_copy.receipt_identity", ObservationState::Unknown);
             state->published_identity = NativeDurableIdentity::from_live(
-                *metadata.value()->identity.value());
+                state->publication_receipt->object());
             if (!state->published_identity)
                 return Observation<bool>::unavailable(ObservationState::Unknown,
                     {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::UnqualifiedIdentity),
@@ -484,18 +489,15 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
                 if (!prepared.value() || !*prepared.value()) return prepared;
                 retained_target = true;
             }
-            auto published = state->staging->publish_noreplace(*state->request.destination,
-                                                                state->request.destination_name);
+            auto published = publish_same_object_noreplace(*state->staging, *state->request.destination,
+                                                          state->request.destination_name);
             if (!published.value()) {
                 if (retained_target) return Observation<bool>::unavailable(ObservationState::Unknown,
                     published.unavailable_detail()->error);
                 return unavailable_bool(*published.unavailable_detail());
             }
-            if (retained_target && !*published.value())
-                return Observation<bool>::unavailable(ObservationState::Unknown,
-                    {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::InvalidNativeResult),
-                     "native_operation_copy.retained_target_publication"});
-            return Observation<bool>::available(*published.value());
+            state->publication_receipt = std::move(published).take_value();
+            return Observation<bool>::available(true);
         };
         commit.finalize_destination = [state] {
             if (!state->staging || !state->published_identity)
@@ -601,10 +603,27 @@ Observation<OperationBatchJob::Pointer> create_native_operation_copy_batch(
         return rejected<OperationBatchJob::Pointer>(AdapterError::InvalidLimit,
                                                      "native_operation_copy_batch.copy_limits");
 
+    // Known platform refusal precedes metadata work and journal creation. An
+    // Unknown preflight does not bypass any execution-time native checks.
+    const auto publication = regular_publication_preflight();
+    if (publication.state() == ObservationState::Unsupported)
+        return Observation<OperationBatchJob::Pointer>::unavailable(publication.state(), publication.unavailable_detail()->error);
+
     const auto destination_identity = request.destination->identity();
     if (!destination_identity.value() || !NativeDurableIdentity::from_live(*destination_identity.value()))
         return rejected<OperationBatchJob::Pointer>(AdapterError::UnqualifiedIdentity,
                                                      "native_operation_copy_batch.destination");
+
+    MetadataReplayPolicy preflight_policy;
+    preflight_policy.scope=request.policy.metadata_scope;
+    preflight_policy.ownership=preflight_policy.scope==RegularMetadataScope::CompleteMetadataV1?MetadataOwnership::Original:MetadataOwnership::CurrentCaller;
+    if(request.policy.metadata_policy)preflight_policy=*request.policy.metadata_policy;
+    // Assess the whole batch before the first journal, including later items.
+    for(const auto& source:request.sources) {
+        if(!source)return rejected<OperationBatchJob::Pointer>(AdapterError::PlanInvalid,"preflight.source_missing");
+        auto ready=preflight_copy_requirements(*source,preflight_policy,request.policy.allow_unhandled_metadata_loss);
+        if(!ready.value())return Observation<OperationBatchJob::Pointer>::unavailable(ready.state(),ready.unavailable_detail()->error);
+    }
 
     std::vector<NativeOperationCopyJob::Pointer> jobs;
     jobs.reserve(request.sources.size());
@@ -906,6 +925,15 @@ Observation<NativeOperationCopyTreeJob::Pointer> NativeOperationCopyTreeJob::cre
     if (!root_staging_name || !journal_name)
         return rejected<Pointer>(AdapterError::UnrepresentableName,
                                  "native_operation_copy_tree.generated_name");
+    MetadataReplayPolicy preflight_policy;
+    preflight_policy.scope=request.policy.metadata_scope;
+    preflight_policy.ownership=preflight_policy.scope==RegularMetadataScope::CompleteMetadataV1?MetadataOwnership::Original:MetadataOwnership::CurrentCaller;
+    if(request.policy.metadata_policy)preflight_policy=*request.policy.metadata_policy;
+    for(const auto& source:sources) {
+        auto ready=preflight_copy_requirements(*source,preflight_policy,request.policy.allow_unhandled_metadata_loss,
+            request.operation==FileOperation::Move?TransferPreflightOperation::CopyBasedMove:TransferPreflightOperation::Copy);
+        if(!ready.value())return Observation<Pointer>::unavailable(ready.state(),ready.unavailable_detail()->error);
+    }
     auto journal_file = request.open_journal(*request.journal_root, *journal_name, true);
     if (!journal_file.value())
         return Observation<Pointer>::unavailable(journal_file.unavailable_detail()->state,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "verified_copy_retry.hpp"
+#include "transfer_preflight.hpp"
 #include "platform/prepared_journal_root_bridge.hpp"
 #include <cstring>
 #include <algorithm>
@@ -288,6 +289,8 @@ Observation<bool> VerifiedCopyRetryJob::approve() {
     return Observation<bool>::available(true);
 }
 Observation<bool> VerifiedCopyRetryJob::begin_copy(std::stop_token stop) {
+    auto ready=preflight_copy_requirements(*readable_source_,request_.metadata_policy,false,TransferPreflightOperation::Copy,stop);
+    if(!ready.value()||!*ready.value())return ready;
     auto valid=revalidate_roots();if(!valid.value()||!*valid.value())return valid;
     auto opened=request_.attempt_prepared_root->open_journal(request_.attempt_journal_name,true);
     if(!opened.value())return forwarded(*opened.unavailable_detail());

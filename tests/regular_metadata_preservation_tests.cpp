@@ -107,39 +107,25 @@ void native_tests(){
  for(bool attributes:{false,true})for(bool consent:{false,true}){
   Fixture fixture;fixture.source();if(attributes)fixture.xattr();
   const auto source_before=mac_capability_fixture::observe(fixture.path("source"));
+  const auto root_before=mac_capability_fixture::observe(fixture.root);
   auto created=fixture.batch(consent,"unpublished",1);
-  require(created.value()!=nullptr,"ordinary native metadata preflight");
-  auto job=std::move(created).take_value();
-  for(unsigned step=0;step<10000&&(job->state()==OperationBatchState::Ready||job->state()==OperationBatchState::Running);++step)job->advance();
-  require(job->state()==OperationBatchState::NeedsReconciliation,"Mac ordinary publication refusal state");
-  require(job->result().items.size()==1&&job->progress().observed_bytes==0,"refused copy changed progress");
-  const auto failure=job->result().items.front().failure;
-  require(failure&&failure->state==ObservationState::Unsupported&&failure->error.domain==ErrorDomain::Adapter&&
-    failure->error.code==4&&failure->error.operation=="create_staging_file.fd_publication_unqualified","exact strong publication refusal");
+  require(!created.value()&&created.state()==ObservationState::Unsupported,"Mac publication preflight refusal");
+  const auto& failure=*created.unavailable_detail();
+  require(failure.error.domain==ErrorDomain::Adapter&&failure.error.code==4&&
+    failure.error.operation=="preflight.fd_publication_unqualified","exact early publication refusal");
   require(mac_capability_fixture::absent(fixture.path("unpublished")),"unqualified destination created");
   require(mac_capability_fixture::observe(fixture.path("source"))==source_before,"source metadata/data changed");
+  require(mac_capability_fixture::observe(fixture.root)==root_before,"preflight created staging or journal effects");
   if(attributes){char value[32]{};require(getxattr(fixture.path("source").c_str(),"user.ck_metadata_test",value,sizeof(value),0,0)==9&&
     std::memcmp(value,"metadata",9)==0,"source xattr changed");}
-  const auto journal_before=mac_capability_fixture::observe(fixture.root);
-  for(unsigned poll=0;poll<3;++poll)require(job->advance()==OperationBatchState::NeedsReconciliation,"cached refusal changed state");
-  require(mac_capability_fixture::observe(fixture.root)==journal_before,"cached refusal performed effects");
-  job.reset();
-  unsigned journals=0;
-  for(const auto& entry:std::filesystem::directory_iterator(fixture.root)){
-   if(!entry.path().filename().native().starts_with(".ck-copy-journal-"))continue;
-   ++journals;auto handle=open_native_operation_journal_file(std::move(NativeAbsolutePath::from_posix(fixture.root)).take_value(),
-     *NativeName::from_posix(entry.path().filename().native()),false);
-   require(handle.value()!=nullptr,"read actual refusal journal");auto decoded=load_operation_journal(**handle.value());
-   require((*handle.value())->finish_io().value()!=nullptr,"close actual journal reader");
-   require(decoded.value()&&!decoded.value()->tail&&decoded.value()->journal->records().size()==2&&
-     decoded.value()->journal->records()[0].state==OperationJournalState::Planned&&
-     decoded.value()->journal->records()[1].state==OperationJournalState::Prepared,"no copied/verified/published journal claim");
-  }
-  require(journals==1,"one actual refusal journal");
-  std::cout<<"Mac ordinary/xattr preflight publication REFUSED attrs="<<attributes<<" consent="<<consent<<" no replay\n";
+  for(const auto& entry:std::filesystem::directory_iterator(fixture.root))
+    require(!entry.path().filename().native().starts_with(".ck-copy-journal-"),"preflight created journal");
+  std::cout<<"Mac ordinary/xattr early publication REFUSED attrs="<<attributes<<" consent="<<consent<<" no journal/replay\n";
  }
  Fixture full;full.source();const auto before=mac_capability_fixture::observe(full.root);
- auto unsupported=full.batch(false,"full",42,RegularMetadataScope::CompleteMetadataV1);
+ // Exercise the preservation guard directly: the batch now refuses publication
+ // first, without invoking metadata capture.
+ auto unsupported=RegularMetadataPreservation::create(full.held(),false,RegularMetadataScope::CompleteMetadataV1);
  require_review(unsupported);
  require(unsupported.state()==ObservationState::Unsupported&&unsupported.unavailable_detail()->error.operation==
    "metadata_replay.complete_security_coverage_unproved","Complete security coverage remains unproved");
@@ -294,6 +280,27 @@ void native_tests() {
     else std::cout << "scope-1 preserving gate NOT PASSED; mutation/ownership cases requiring native success not run\n";
  }
 #endif // native success fixture on other POSIX providers
+void later_batch_blocker() {
+    Fixture fixture;fixture.source();
+    const int fd=open(fixture.path("later").c_str(),O_RDWR|O_CREAT|O_EXCL|O_CLOEXEC,0640);
+    require(fd>=0 && write(fd,"later",5)==5 && fchmod(fd,04750)==0,"later privilege fixture");
+    require(close(fd)==0,"later fixture close");
+    auto later=HeldChild::observe(fixture.directory,*NativeName::from_posix("later"));require(later.value()!=nullptr,"hold later source");
+    NativeOperationCopyBatchRequest request;request.sources={fixture.held(),*later.value()};request.destination=fixture.directory;
+    request.destination_names={*NativeName::from_posix("first-copy"),*NativeName::from_posix("later-copy")};
+    request.journal_root=std::move(NativeAbsolutePath::from_posix(fixture.root)).take_value();request.journal_id.bytes[0]=std::byte{99};
+    request.policy.metadata_scope=RegularMetadataScope::OrdinaryCallerVisibleV1;
+    unsigned journal_calls=0;
+    request.open_journal=[&](const auto&,const auto&,bool){++journal_calls;return Observation<std::unique_ptr<OperationJournalFile>>{};};
+    auto result=create_native_operation_copy_batch(std::move(request));
+    require(!result.value() && journal_calls==0,"later blocker must precede every journal");
+#ifdef __linux__
+    require(result.unavailable_detail()->error.operation=="metadata_replay.privilege_bits_require_optin","later source is the blocker");
+#endif
+    require(!std::filesystem::exists(fixture.path("first-copy"))&&!std::filesystem::exists(fixture.path("later-copy")),"batch had effects");
+    unsigned entries=0;for(const auto& entry:std::filesystem::directory_iterator(fixture.root)){(void)entry;++entries;}
+    require(entries==2,"batch created private artifacts");
+}
 #endif
 }
 int main() {
@@ -303,6 +310,7 @@ int main() {
         require_review(unqualified.apply_current_caller_ownership());
 #ifndef _WIN32
         native_tests();
+        later_batch_blocker();
 #endif
         return 0;
     } catch (const std::exception& error) {

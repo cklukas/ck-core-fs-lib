@@ -495,7 +495,13 @@ static ckfe_api_status start_copy_regular(ckfe_entry *source, ckfe_directory *de
         request.policy.allow_unhandled_metadata_loss = allow_metadata_loss != 0;
         request.policy.metadata_scope = scope;
         request.policy.metadata_policy = metadata_policy;
-        request.open_journal = [](const NativeAbsolutePath &path, const NativeName &basename, bool create_new) {
+        request.open_journal = [prepared=false](const NativeAbsolutePath &path, const NativeName &basename, bool create_new) mutable {
+            // Batch admission must finish before journal-root permission changes.
+            if(!prepared) {
+                auto ready=prepare_native_operation_journal_root(path);
+                if(!ready.value())return Observation<std::unique_ptr<OperationJournalFile>>::unavailable(ready.state(),ready.unavailable_detail()->error);
+                prepared=true;
+            }
             return open_native_operation_journal_file(path, basename, create_new);
         };
         ckfe_job_preservation_report_v1 report{};
@@ -525,8 +531,6 @@ static ckfe_api_status start_copy_regular(ckfe_entry *source, ckfe_directory *de
 #endif
         }
         return start_job([request = std::move(request)]() mutable {
-            auto prepared = prepare_native_operation_journal_root(*request.journal_root);
-            if (!prepared.value()) return Observation<CopyJob>::unavailable(prepared.state(), prepared.unavailable_detail()->error);
             return create_native_operation_copy_batch(std::move(request));
         }, out, error, report, !allow_metadata_loss);
     } catch (...) { set_exception(error, "c_api.job_start_copy"); return CKFE_API_EXCEPTION; }
@@ -590,12 +594,15 @@ ckfe_api_status ckfe_job_start_move_regular(ckfe_entry *source, ckfe_directory *
         request.copy_limits.chunk_bytes = 1024 * 1024;
         request.copy_limits.max_bytes = StreamCopyLimits::hard_max_bytes;
         request.allow_unhandled_metadata_loss = allow_metadata_loss != 0;
-        request.open_journal = [](const NativeAbsolutePath &path, const NativeName &basename, bool create_new) {
+        request.open_journal = [prepared=false](const NativeAbsolutePath &path, const NativeName &basename, bool create_new) mutable {
+            if(!prepared) {
+                auto ready=prepare_native_operation_journal_root(path);
+                if(!ready.value())return Observation<std::unique_ptr<OperationJournalFile>>::unavailable(ready.state(),ready.unavailable_detail()->error);
+                prepared=true;
+            }
             return open_native_operation_journal_file(path, basename, create_new);
         };
         return start_job([request = std::move(request)]() mutable {
-            auto prepared = prepare_native_operation_journal_root(*request.journal_root);
-            if (!prepared.value()) return Observation<MoveJob>::unavailable(prepared.state(), prepared.unavailable_detail()->error);
             return create_native_operation_move_batch(std::move(request));
         }, out, error);
     } catch (...) { set_exception(error, "c_api.job_start_move"); return CKFE_API_EXCEPTION; }

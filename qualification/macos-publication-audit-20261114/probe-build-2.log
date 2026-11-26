@@ -1,0 +1,4 @@
+[1/4] Building C object CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o
+[2/4] Building C object CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o
+[3/4] Linking C executable darwin_publication_probe
+[4/4] Linking C executable darwin_c_api_audit

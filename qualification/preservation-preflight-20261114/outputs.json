@@ -1,0 +1,30 @@
+{
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/sdk/lib/libck-core-fs-lib.0.5.0.dylib": {
+    "sha256": "8e9b2206279617c772f005855f58dbd3374f000d2ed527e609cd5bb8986ebec7",
+    "mtime_utc": "2026-11-14T14:43:37+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/preflight_installed": {
+    "sha256": "52223dbb9dbd094825a6555ad9c2fff861cc0344454dd50466de01cdc3078b7e",
+    "mtime_utc": "2026-11-14T14:45:05.720688+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/legacy/ck_core_fs_installed_consumer": {
+    "sha256": "01ab8fa40bfd1ee31cb3d47d9b8418e384501d58c16d81b1b08743d3e8db7122",
+    "mtime_utc": "2026-11-14T14:45:05.316795+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/audit/darwin_c_api_audit": {
+    "sha256": "a8017a72098e48a4351952beaedf0b4b1ad7a99b4fa9e3d3441e3af33177dd55",
+    "mtime_utc": "2026-11-14T14:45:06.208096+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_publication_preflight_tests": {
+    "sha256": "87c650704f0ec81782c73064259bf1d1a41d28d2cb13cbad87fe954a0e192df6",
+    "mtime_utc": "2026-11-14T14:44:59.523134+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests": {
+    "sha256": "373894f7eb51ee22159fe79a70f3071f39a95288c7772870209c0969b55a6dd6",
+    "mtime_utc": "2026-11-14T14:39:22.688950+00:00"
+  },
+  "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_tests": {
+    "sha256": "51ab871ad031b091db7c916209954d76302d908281ab7420504441eedd160080",
+    "mtime_utc": "2026-11-14T14:40:09.861706+00:00"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "original_and_foreign_preserved": true,
+  "empty_destination_and_journal": true,
+  "files": {
+    "source/input": {
+      "sha256": "98f059308e647d8fe178114f3f6796e3408bb08ba05c25dc01b25fb7426810ee",
+      "inode": 102307105,
+      "mode": "0o100600"
+    },
+    "source/held-input": {
+      "sha256": "c41908c33a49fcd0b0b40a6a1cfdda76b415df354a7f41c10f54f01b79521571",
+      "inode": 102307104,
+      "mode": "0o100600"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 #include "native_sync_hierarchy_binding.hpp"
+#include "transfer_preflight.hpp"
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_sync_resolution.hpp"
@@ -476,7 +477,13 @@ struct NativeSyncResolution::State final : MetadataCaptureFailureLatch {
         // Let the child consume cancellation and finalize its actual writer
         // and journal before exposing a terminal parent result.
         if(token.stop_requested()&&copy){drain_copy();require_clean();}
-        stop(token);if(!ledger){auto planned=approved->evidence;planned.proposed_baseline.reset();durable_intent=true;ledger=value(NativeSyncLedger::create(session->storage_root(),approved->ledger_name,approved->transaction,planned,request.ledger_limits));require(ledger->append(OperationJournalState::Prepared,planned));return;}
+        stop(token);if(!ledger){
+            for(const auto& operation:approved->operations) {
+                if(operation.kind!=NativeSyncResolutionOperationKind::PublishVersion)continue;
+                const auto& source=file(operation.source_right,rows.at(operation.source_row).exact_key);
+                require(preflight_copy_requirements(*source.held,request.metadata,false,TransferPreflightOperation::Copy,token));
+            }
+            auto planned=approved->evidence;planned.proposed_baseline.reset();durable_intent=true;ledger=value(NativeSyncLedger::create(session->storage_root(),approved->ledger_name,approved->transaction,planned,request.ledger_limits));require(ledger->append(OperationJournalState::Prepared,planned));return;}
         while(current<approved->operations.size()&&approved->operations[current].kind==NativeSyncResolutionOperationKind::ProtectOriginal)++current;
         if(current==approved->operations.size()){result.state=NativeSyncCoordinatorState::Verifying;return;}
         const auto& op=approved->operations[current];if(!copy){start_copy(op,token);return;}

@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.25)
+project(ck_fs_darwin_publication_audit LANGUAGES C)
+if(NOT APPLE)
+  message(FATAL_ERROR "This conformance probe requires Darwin")
+endif()
+find_package(ck-core-fs 0.5 CONFIG REQUIRED)
+add_executable(darwin_publication_probe publication_probe.c)
+add_executable(darwin_c_api_audit c_api_audit.c)
+target_link_libraries(darwin_c_api_audit PRIVATE ck::ck_file_engine_c)
+foreach(target darwin_publication_probe darwin_c_api_audit)
+  set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+  target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endforeach()
+# Explicit fixture directories are required at invocation. No default /tmp,
+# implicit CTest fixture or production publication capability is introduced.

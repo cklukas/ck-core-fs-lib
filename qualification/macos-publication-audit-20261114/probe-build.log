@@ -1,0 +1,15 @@
+[1/4] Building C object CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o
+FAILED: CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o 
+/usr/bin/cc  -isystem /Volumes/S8T/tmp/ckfs-darwin-publication-20261114-1b73/sdk/include -O3 -DNDEBUG -std=c11 -arch arm64 -Wall -Wextra -Wpedantic -Werror -MD -MT CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o -MF CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o.d -o CMakeFiles/darwin_c_api_audit.dir/c_api_audit.c.o -c /Volumes/PRO-BLADE/Development/ck-core-fs-lib/tools/qualification/darwin-publication/c_api_audit.c
+/Volumes/PRO-BLADE/Development/ck-core-fs-lib/tools/qualification/darwin-publication/c_api_audit.c:36:24: error: use of undeclared identifier 'MNT_IGNORE_OWNERS'
+   36 |     CHECK(!(fs.f_flags&MNT_IGNORE_OWNERS));struct stat private_root;CHECK(fstat(rootfd,&private_root)==0);
+      |                        ^~~~~~~~~~~~~~~~~
+1 error generated.
+[2/4] Building C object CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o
+FAILED: CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o 
+/usr/bin/cc   -O3 -DNDEBUG -std=c11 -arch arm64 -Wall -Wextra -Wpedantic -Werror -MD -MT CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o -MF CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o.d -o CMakeFiles/darwin_publication_probe.dir/publication_probe.c.o -c /Volumes/PRO-BLADE/Development/ck-core-fs-lib/tools/qualification/darwin-publication/publication_probe.c
+/Volumes/PRO-BLADE/Development/ck-core-fs-lib/tools/qualification/darwin-publication/publication_probe.c:72:65: error: use of undeclared identifier 'MNT_IGNORE_OWNERS'
+   72 |     CHECK(strcmp(fs.f_fstypename,"apfs")==0);CHECK(!(fs.f_flags&MNT_IGNORE_OWNERS));
+      |                                                                 ^~~~~~~~~~~~~~~~~
+1 error generated.
+ninja: build stopped: subcommand failed.

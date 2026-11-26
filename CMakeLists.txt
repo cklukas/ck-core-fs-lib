@@ -26,6 +26,9 @@ option(CK_CORE_FS_TEST_JOURNAL_TEMPORARY_CLEANUP
 set(CK_CORE_FS_SOURCES
   src/files/ancestor_walk_job.cpp
   src/files/attributes.cpp
+  src/files/publication_receipt.cpp
+  src/files/transfer_preflight.cpp
+  src/files/transfer_reconciliation.cpp
   src/files/child_lookup.cpp
   src/files/data_channels.cpp
   src/files/data_layout.cpp
@@ -216,7 +219,7 @@ target_compile_features(ck_core_fs_native PUBLIC cxx_std_20)
 
 add_library(ck_file_engine_c_objects OBJECT src/c-api/ck_file_engine.cpp src/c-api/preservation_policy_c.cpp
   src/c-api/comparison_plan_c.cpp src/c-api/tree_c.cpp src/c-api/actions_c.cpp src/c-api/session_c.cpp
-  src/c-api/retry_c.cpp src/c-api/journal_root_c.cpp src/c-api/search_c.cpp)
+  src/c-api/retry_c.cpp src/c-api/journal_root_c.cpp src/c-api/search_c.cpp src/c-api/preflight_c.cpp)
 set_target_properties(ck_file_engine_c_objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(ck_file_engine_c_objects PRIVATE cxx_std_20)
 target_compile_definitions(ck_file_engine_c_objects PRIVATE CK_FILE_ENGINE_BUILD)
@@ -313,6 +316,24 @@ if(BUILD_TESTING)
     add_test(NAME elf_session_interposition COMMAND ck_fs_elf_session_interposition_tests $<TARGET_FILE:ck_file_engine_c>)
   endif()
   enable_testing()
+  add_executable(ck_fs_publication_preflight_tests tests/publication_preflight_tests.cpp)
+  target_link_libraries(ck_fs_publication_preflight_tests PRIVATE ck_files_platform)
+  if(MSVC)
+    target_compile_options(ck_fs_publication_preflight_tests PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(ck_fs_publication_preflight_tests PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME publication_preflight_contract COMMAND ck_fs_publication_preflight_tests)
+
+  add_executable(ck_fs_transfer_reconciliation_tests tests/transfer_reconciliation_tests.cpp)
+  target_link_libraries(ck_fs_transfer_reconciliation_tests PRIVATE ck_core_fs_engine)
+  if(MSVC)
+    target_compile_options(ck_fs_transfer_reconciliation_tests PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(ck_fs_transfer_reconciliation_tests PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME transfer_reconciliation_contract COMMAND ck_fs_transfer_reconciliation_tests)
+
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(NAME internal_test_hook_source_guard COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_internal_test_hooks.py
@@ -362,6 +383,27 @@ if(BUILD_TESTING)
     message(FATAL_ERROR "CK_CORE_FS_NATIVE_TEST_ROOT must be absolute")
   endif()
   file(MAKE_DIRECTORY "${CK_CORE_FS_NATIVE_TEST_ROOT}")
+  add_executable(ck_fs_preflight_lifetime_tests tests/preflight_lifetime_tests.cpp)
+  target_link_libraries(ck_fs_preflight_lifetime_tests PRIVATE ck_file_engine_c_test_support)
+  if(MSVC)
+    target_compile_options(ck_fs_preflight_lifetime_tests PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(ck_fs_preflight_lifetime_tests PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME preflight_nonjoining_lifetime COMMAND ck_fs_preflight_lifetime_tests)
+  set_tests_properties(preflight_nonjoining_lifetime PROPERTIES TIMEOUT 30)
+  add_executable(ck_fs_preflight_c11 tests/preflight_c11.c)
+  target_link_libraries(ck_fs_preflight_c11 PRIVATE ck_file_engine_c)
+  if(MSVC)
+    target_compile_options(ck_fs_preflight_c11 PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(ck_fs_preflight_c11 PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME preflight_c11_native COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_preflight.py $<TARGET_FILE:ck_fs_preflight_c11> ${CK_CORE_FS_NATIVE_TEST_ROOT})
+  set_tests_properties(preflight_c11_native PROPERTIES TIMEOUT 60
+    ENVIRONMENT "TMPDIR=${CK_CORE_FS_NATIVE_TEST_ROOT};PYTHONDONTWRITEBYTECODE=1")
+
   if(CK_CORE_FS_BUILD_BROWSER)
     add_executable(ck_fs_indexed_mark_binding_tests tests/indexed_mark_binding_tests.cpp)
     target_link_libraries(ck_fs_indexed_mark_binding_tests PRIVATE ck_core_fs_browser ck_core_fs_native)
@@ -1149,7 +1191,7 @@ if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_libraries(ck_fs_native_archive_write_job_tests PRIVATE ck_core_fs_native)
   target_compile_options(ck_fs_native_archive_write_job_tests PRIVATE -UNDEBUG)
   target_link_options(ck_fs_native_archive_write_job_tests PRIVATE -Wl,--wrap=ftruncate -Wl,--wrap=pwrite -Wl,--wrap=fsync -Wl,--wrap=close -Wl,--wrap=linkat -Wl,--wrap=pread)
-  foreach(archive_case positive partial cancel cancel-before cancel-after-publish occupied resize write flush publish close close-oom first-enospc-close-oom invalid root-overlap journal-write post-link-file-flush post-link-parent-flush crash-before-publish crash-after-publish stream-positive stream-mismatch stream-cancel stream-invalid)
+  foreach(archive_case positive partial cancel cancel-before cancel-after-publish occupied resize write flush publish close close-oom observation-close observation-close-oom first-enospc-close-oom invalid root-overlap journal-write post-link-file-flush post-link-parent-flush crash-before-publish crash-after-publish stream-positive stream-mismatch stream-cancel stream-invalid)
     add_test(NAME native_archive_${archive_case} COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_native_fixture.py $<TARGET_FILE:ck_fs_native_archive_write_job_tests>
       ${CK_CORE_FS_NATIVE_TEST_ROOT} ${archive_case})

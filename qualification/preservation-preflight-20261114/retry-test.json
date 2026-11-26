@@ -1,0 +1,14 @@
+{
+  "start": 1794667209.932964,
+  "end": 1794667211.104962,
+  "elapsed": 1.1719980239868164,
+  "command": [
+    "ctest",
+    "--test-dir",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build",
+    "--output-on-failure",
+    "-R",
+    "^verified_copy_retry$"
+  ],
+  "exit": 0
+}

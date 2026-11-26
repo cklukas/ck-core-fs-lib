@@ -451,6 +451,15 @@ rename. It is refused rather than silently substituted for held-object
 publication. The current macOS provider has no qualified strong publication
 implementation; positive macOS copy/execution gates remain open.
 
+The [2026-11-14 B-00/B-01 audit](macos-publication-audit.md) adds installed-C
+evidence and native counterexamples: held-source clone does not return a new
+destination owner, and private-stage exclusive rename can still select a
+substituted source. Equal observed bytes do not prove creator ownership. The
+production refusal remains. The [preflight and receipt contract](transfer-preflight-and-publication-receipts.md)
+adds asynchronous read-only held-input assessment and a typed same-object
+publication receipt. A separate clone/observation capability remains unenabled;
+observed content/identity cannot create a receipt or authorize source removal.
+
 Complete metadata capture, application and verification refuse unproved
 logical-security coverage. A successful ordinary copy does not establish
 Complete preservation. Complete provider qualification requires every requested

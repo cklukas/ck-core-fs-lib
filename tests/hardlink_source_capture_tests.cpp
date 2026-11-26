@@ -182,27 +182,19 @@ void native_copy(){Fixture f;yes(prepare_native_operation_journal_root(f.journal
  const auto source_before=mac_capability_fixture::observe(f.root/"source");
  const auto target_before=mac_capability_fixture::observe(f.root/"target");
 #endif
- NativeOperationCopyBatchRequest r;r.sources={take(HeldChild::observe_with_access(f.source,f.original,EntryAccess::ContentRead))};r.destination=f.target;r.destination_names={name("copy")};r.journal_root=f.journal_address();r.journal_id.bytes[0]=std::byte{71};r.policy.metadata_scope=RegularMetadataScope::OrdinaryCallerVisibleV1;r.policy.metadata_policy=policy();r.open_journal=open_native_operation_journal_file;auto job=take(create_native_operation_copy_batch(std::move(r)));for(unsigned i=0;i<10000&&job->state()!=OperationBatchState::Complete&&job->state()!=OperationBatchState::NeedsReconciliation&&job->state()!=OperationBatchState::Failed&&job->state()!=OperationBatchState::Cancelled;++i)job->advance();
+ NativeOperationCopyBatchRequest r;r.sources={take(HeldChild::observe_with_access(f.source,f.original,EntryAccess::ContentRead))};r.destination=f.target;r.destination_names={name("copy")};r.journal_root=f.journal_address();r.journal_id.bytes[0]=std::byte{71};r.policy.metadata_scope=RegularMetadataScope::OrdinaryCallerVisibleV1;r.policy.metadata_policy=policy();r.open_journal=open_native_operation_journal_file;auto created=create_native_operation_copy_batch(std::move(r));
 #if defined(__APPLE__)
- check(job->state()==OperationBatchState::NeedsReconciliation,"Mac hardlink copy refuses publication");
- check(job->progress().observed_bytes==0&&job->result().items.size()==1,"refusal has no copied bytes");
- const auto failure=job->result().items.front().failure;
- check(failure&&failure->state==ObservationState::Unsupported&&failure->error.domain==ErrorDomain::Adapter&&
-   failure->error.code==4&&failure->error.operation=="create_staging_file.fd_publication_unqualified","exact Mac publication capability refusal");
+ check(!created.value()&&created.state()==ObservationState::Unsupported,"Mac hardlink copy preflight refusal");
+ const auto& failure=*created.unavailable_detail();
+ check(failure.error.domain==ErrorDomain::Adapter&&failure.error.code==4&&
+   failure.error.operation=="preflight.fd_publication_unqualified","exact Mac preflight refusal");
  check(mac_capability_fixture::observe(f.root/"source")==source_before,"both source aliases unchanged");
  check(mac_capability_fixture::observe(f.root/"target")==target_before,"no target or staging published");
- const auto journal_before=mac_capability_fixture::observe(f.root/"journals");
- for(unsigned poll=0;poll<3;++poll)check(job->advance()==OperationBatchState::NeedsReconciliation,"stable refusal poll");
- check(mac_capability_fixture::observe(f.root/"journals")==journal_before,"terminal poll cannot replay journal");
- job.reset();
- for(const auto& file:std::filesystem::directory_iterator(f.root/"journals")){
-  if(!file.path().filename().native().starts_with(".ck-copy-journal-"))continue;
-  auto handle=take(open_native_operation_journal_file(f.journal_address(),name(file.path().filename().native().c_str()),false));
-  auto parsed=take(load_operation_journal(*handle));yes(handle->finish_io());
-  check(!parsed.tail&&parsed.journal->records().size()==2&&parsed.journal->records()[0].state==OperationJournalState::Planned&&
-    parsed.journal->records()[1].state==OperationJournalState::Prepared,"Mac hardlink journal stops before copy");
- }
+ for(const auto& file:std::filesystem::directory_iterator(f.root/"journals"))
+  check(!file.path().filename().native().starts_with(".ck-copy-journal-"),"no journal before publication preflight passes");
 #else
+ auto job=take(std::move(created));
+ for(unsigned i=0;i<10000&&job->state()!=OperationBatchState::Complete&&job->state()!=OperationBatchState::NeedsReconciliation&&job->state()!=OperationBatchState::Failed&&job->state()!=OperationBatchState::Cancelled;++i)job->advance();
 check(job->state()==OperationBatchState::Complete,"native hardlink source copy Complete");check(f.read(f.target,name("copy"))==f.bytes,"actual copied destination bytes");check(f.read(f.source,f.original)==f.bytes&&f.read(f.source,f.alias)==f.bytes,"copy preserves both source aliases");auto target=take(f.target->open_child(name("copy")));check(*take(target->inspect_basic()).link_count.value()==1,"copied destination has own single link");
 #endif
 }

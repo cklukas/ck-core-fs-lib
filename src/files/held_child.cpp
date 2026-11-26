@@ -83,6 +83,15 @@ bool HeldChild::continues(const HeldChild& previous) const noexcept {
 Observation<bool> HeldChild::qualify_ordinary_regular_metadata() const {
     return child_->qualify_ordinary_regular_metadata();
 }
+Observation<bool> HeldChild::qualify_preservation_metadata(const MetadataReplayPolicy& policy) const {
+    auto qualified=child_->qualify_metadata_replay(policy);
+    if(!qualified.value() || !*qualified.value())return qualified;
+    // Match capture's held-owner qualification before acquiring query rights.
+    // The temporary view must close inside the caller's cleanup latch.
+    auto view=child_->open_metadata_replay_view(policy);
+    if(!view.value())return Observation<bool>::unavailable(view.state(),view.unavailable_detail()->error);
+    return qualified;
+}
 Observation<std::unique_ptr<OpenedEntry>> HeldChild::open_directory_metadata_target(const MetadataReplayPolicy& policy) const {
     return child_->open_directory_metadata_target(policy);
 }

@@ -1,4 +1,5 @@
 #include "native_sync_hierarchy_binding.hpp"
+#include "transfer_preflight.hpp"
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_sync_coordinator.hpp"
@@ -641,6 +642,14 @@ struct NativeSyncCoordinator::State {
     }
     void prepare_ledger(std::stop_token token) {
         revalidate_inventory(token);
+        // All selected copies pass preliminary admission before ledger creation
+        // or retention. Full capture/replay and execution checks still follow.
+        for(const auto& selected_copy:selected) {
+            if(selected_copy.skip || (selected_copy.action!=SyncAction::CopyLeftToRight && selected_copy.action!=SyncAction::CopyRightToLeft))continue;
+            const bool side=destination_right(selected_copy.action);
+            const auto& source=inventories[side?0:1].files.at(selected_copy.key);
+            require(preflight_copy_requirements(*source.held,request.metadata,false,TransferPreflightOperation::Copy,token));
+        }
         if(stored_ledger_count>=request.ledger_limits.max_ledgers)fail("native_sync.ledger_capacity_review",ObservationState::Unknown,AdapterError::InventoryLimit);
         transaction=value(new_native_operation_journal_id());ledger_name=generated_name(".ck-sync-ledger-",*transaction,session->storage_root()->encoding());
         evidence.session=session->identity();evidence.expected_generation=session->snapshot().generation;evidence.artifacts=catalog;

@@ -1,0 +1,50 @@
+Test project /Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build
+      Start  1: publication_preflight_contract
+ 1/13 Test  #1: publication_preflight_contract ........   Passed    0.19 sec
+      Start  2: internal_test_hook_source_guard
+ 2/13 Test  #2: internal_test_hook_source_guard .......   Passed    1.92 sec
+      Start  3: preflight_nonjoining_lifetime
+ 3/13 Test  #3: preflight_nonjoining_lifetime .........   Passed    0.17 sec
+      Start  4: preflight_c11_native
+ 4/13 Test  #4: preflight_c11_native ..................   Passed    0.62 sec
+      Start 41: regular_metadata
+ 5/13 Test #41: regular_metadata ......................   Passed    0.19 sec
+      Start 42: job_lifecycle
+ 6/13 Test #42: job_lifecycle .........................   Passed    1.03 sec
+      Start 56: reviewed_tree_plan
+ 7/13 Test #56: reviewed_tree_plan ....................   Passed    8.46 sec
+      Start 60: verified_copy_retry
+ 8/13 Test #60: verified_copy_retry ...................***Failed    0.62 sec
+Assertion failed: (!missing(*opened,fixture.attempt_name)), function c_prepared_roots, file verified_copy_retry_tests.cpp, line 287.
+Mac native strong publication correctly Unsupported; no positive resume claimed
+Traceback (most recent call last):
+  File "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0_1/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_tests', '/Volumes/PRO-BLADE/tmp/ckfs-preservation-20261114-6b28/native-contract-rqgsa70i']' died with <Signals.SIGABRT: 6>.
+
+      Start 65: reviewed_tree_compare
+ 9/13 Test #65: reviewed_tree_compare .................   Passed    2.32 sec
+      Start 67: reviewed_tree_changed_receipts
+10/13 Test #67: reviewed_tree_changed_receipts ........   Passed    5.22 sec
+      Start 68: reviewed_tree_private_journal_scope
+11/13 Test #68: reviewed_tree_private_journal_scope ...   Passed    2.76 sec
+      Start 69: reviewed_tree_progressive_metadata
+12/13 Test #69: reviewed_tree_progressive_metadata ....   Passed    0.86 sec
+      Start 70: reviewed_tree_loss_main
+13/13 Test #70: reviewed_tree_loss_main ...............   Passed    0.35 sec
+
+92% tests passed, 1 tests failed out of 13
+
+Label Time Summary:
+internal-test-profile    =   1.92 sec*proc (1 test)
+source                   =   1.92 sec*proc (1 test)
+
+Total Test time (real) =  24.72 sec
+
+The following tests FAILED:
+	 60 - verified_copy_retry (Failed)
+Errors while running CTest

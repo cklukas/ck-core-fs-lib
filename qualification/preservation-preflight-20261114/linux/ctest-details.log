@@ -1,0 +1,849 @@
+Start testing: Nov 14 15:50 CET
+----------------------------------------------------------
+2/203 Testing: publication_preflight_contract
+2/203 Test: publication_preflight_contract
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_publication_preflight_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"publication_preflight_contract" start time: Nov 14 15:50 CET
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"publication_preflight_contract" end time: Nov 14 15:50 CET
+"publication_preflight_contract" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/203 Testing: internal_test_hook_source_guard
+3/203 Test: internal_test_hook_source_guard
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tools/check_internal_test_hooks.py" "--source" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"internal_test_hook_source_guard" start time: Nov 14 15:50 CET
+Output:
+----------------------------------------------------------
+SOURCE_GUARD_PASS_NOT_COMPILER_OR_NATIVE_QUALIFICATION
+<end of output>
+Test time =   5.21 sec
+----------------------------------------------------------
+Test Passed.
+"internal_test_hook_source_guard" end time: Nov 14 15:50 CET
+"internal_test_hook_source_guard" time elapsed: 00:00:05
+----------------------------------------------------------
+
+6/203 Testing: preflight_nonjoining_lifetime
+6/203 Test: preflight_nonjoining_lifetime
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_preflight_lifetime_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"preflight_nonjoining_lifetime" start time: Nov 14 15:50 CET
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"preflight_nonjoining_lifetime" end time: Nov 14 15:50 CET
+"preflight_nonjoining_lifetime" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/203 Testing: preflight_c11_native
+7/203 Test: preflight_c11_native
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_preflight.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_preflight_c11" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"preflight_c11_native" start time: Nov 14 15:50 CET
+Output:
+----------------------------------------------------------
+preflight C11 v1/v2: input/policy validation, exclusions without achieved claims, unknown destination replay, slot bound, cancel/drain passed
+<end of output>
+Test time =   0.42 sec
+----------------------------------------------------------
+Test Passed.
+"preflight_c11_native" end time: Nov 14 15:51 CET
+"preflight_c11_native" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/203 Testing: native_legacy_batch_drain_cancel-before-start
+17/203 Test: native_legacy_batch_drain_cancel-before-start
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-before-start"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-before-start" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-before-start prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=0 advanceWrites=0 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.27 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-before-start" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-before-start" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/203 Testing: native_legacy_batch_drain_cancel-source-eio
+18/203 Test: native_legacy_batch_drain_cancel-source-eio
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-source-eio"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-source-eio" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-source-eio prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=5 advanceWrites=0 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.50 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-source-eio" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-source-eio" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/203 Testing: native_legacy_batch_drain_cancel-source-eio-oom
+19/203 Test: native_legacy_batch_drain_cancel-source-eio-oom
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-source-eio-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-source-eio-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-source-eio-oom prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=5 advanceWrites=0 OOM=1 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.26 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-source-eio-oom" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-source-eio-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/203 Testing: native_legacy_batch_drain_cancel-journal-eio-oom
+20/203 Test: native_legacy_batch_drain_cancel-journal-eio-oom
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-journal-eio-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-journal-eio-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-journal-eio-oom prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=5 advanceWrites=0 OOM=1 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.28 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-journal-eio-oom" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-journal-eio-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/203 Testing: native_legacy_batch_drain_cancel-prior-root-oom
+21/203 Test: native_legacy_batch_drain_cancel-prior-root-oom
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-prior-root-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-prior-root-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-prior-root-oom prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=28 advanceWrites=0 OOM=1 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.27 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-prior-root-oom" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-prior-root-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/203 Testing: native_legacy_batch_drain_cancel-prior-root-source-eio-oom
+22/203 Test: native_legacy_batch_drain_cancel-prior-root-source-eio-oom
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "cancel-prior-root-source-eio-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_cancel-prior-root-source-eio-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=cancel-prior-root-source-eio-oom prepared=3 legacyClose=3 baseClose=0 journalClose=3 journalParentClose=3 stageClose=0 RootCode=28 advanceWrites=0 OOM=1 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.25 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_cancel-prior-root-source-eio-oom" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_cancel-prior-root-source-eio-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/203 Testing: native_legacy_batch_drain_started-cancel
+23/203 Test: native_legacy_batch_drain_started-cancel
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "started-cancel"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_started-cancel" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=started-cancel prepared=3 legacyClose=3 baseClose=1 journalClose=3 journalParentClose=3 stageClose=1 RootCode=0 advanceWrites=3 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.30 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_started-cancel" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_started-cancel" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/203 Testing: native_legacy_batch_drain_started-cancel-source-eio-oom
+24/203 Test: native_legacy_batch_drain_started-cancel-source-eio-oom
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "started-cancel-source-eio-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_started-cancel-source-eio-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=started-cancel-source-eio-oom prepared=3 legacyClose=3 baseClose=1 journalClose=3 journalParentClose=3 stageClose=1 RootCode=5 advanceWrites=3 OOM=1 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.32 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_started-cancel-source-eio-oom" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_started-cancel-source-eio-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/203 Testing: native_legacy_batch_drain_uncertain-first-source-eio
+25/203 Test: native_legacy_batch_drain_uncertain-first-source-eio
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "uncertain-first-source-eio"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_uncertain-first-source-eio" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=uncertain-first-source-eio prepared=3 legacyClose=3 baseClose=1 journalClose=3 journalParentClose=3 stageClose=1 RootCode=5 advanceWrites=38 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.61 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_uncertain-first-source-eio" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_uncertain-first-source-eio" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/203 Testing: native_legacy_batch_drain_complete
+26/203 Test: native_legacy_batch_drain_complete
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "complete"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_complete" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=complete prepared=3 legacyClose=3 baseClose=3 journalClose=3 journalParentClose=3 stageClose=3 RootCode=0 advanceWrites=114 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   1.02 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_complete" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_complete" time elapsed: 00:00:01
+----------------------------------------------------------
+
+27/203 Testing: native_legacy_batch_drain_complete-attrs
+27/203 Test: native_legacy_batch_drain_complete-attrs
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests" "complete-attrs"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_legacy_batch_drain_complete-attrs" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native finalization fixture filesystem=ext4 uid=1000
+PASS legacy-native-batch mode=complete-attrs prepared=3 legacyClose=3 baseClose=3 journalClose=3 journalParentClose=3 stageClose=3 RootCode=0 advanceWrites=114 OOM=0 sourceAliasesReleasedBeforeAdvance=1 sourceJournalAndObservedStageFDsClosedBeforeTerminal=1 repeatNoIO/noAlloc=1 noRetry=1
+<end of output>
+Test time =   0.62 sec
+----------------------------------------------------------
+Test Passed.
+"native_legacy_batch_drain_complete-attrs" end time: Nov 14 15:51 CET
+"native_legacy_batch_drain_complete-attrs" time elapsed: 00:00:00
+----------------------------------------------------------
+
+70/203 Testing: verified_copy_retry_drain_success
+70/203 Test: verified_copy_retry_drain_success
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "success"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_success" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=success actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=0 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   1.51 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_success" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_success" time elapsed: 00:00:01
+----------------------------------------------------------
+
+71/203 Testing: verified_copy_retry_drain_cancel
+71/203 Test: verified_copy_retry_drain_cancel
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cancel"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cancel" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=cancel actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=0 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cancel" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cancel" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/203 Testing: verified_copy_retry_drain_source-eio
+72/203 Test: verified_copy_retry_drain_source-eio
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "source-eio"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_source-eio" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=source-eio actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   1.79 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_source-eio" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_source-eio" time elapsed: 00:00:01
+----------------------------------------------------------
+
+73/203 Testing: verified_copy_retry_drain_candidate-eio
+73/203 Test: verified_copy_retry_drain_candidate-eio
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "candidate-eio"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_candidate-eio" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=candidate-eio actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.78 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_candidate-eio" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_candidate-eio" time elapsed: 00:00:00
+----------------------------------------------------------
+
+74/203 Testing: verified_copy_retry_drain_source-oom
+74/203 Test: verified_copy_retry_drain_source-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "source-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_source-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=source-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=12
+<end of output>
+Test time =   0.74 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_source-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_source-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+75/203 Testing: verified_copy_retry_drain_candidate-oom
+75/203 Test: verified_copy_retry_drain_candidate-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "candidate-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_candidate-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=candidate-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=11
+<end of output>
+Test time =   0.93 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_candidate-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_candidate-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+76/203 Testing: verified_copy_retry_drain_base-oom
+76/203 Test: verified_copy_retry_drain_base-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "base-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_base-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=base-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=10
+<end of output>
+Test time =   0.75 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_base-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_base-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+77/203 Testing: verified_copy_retry_drain_journal-oom
+77/203 Test: verified_copy_retry_drain_journal-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "journal-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_journal-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=journal-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=3
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_journal-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_journal-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+78/203 Testing: verified_copy_retry_drain_cancel-source-oom
+78/203 Test: verified_copy_retry_drain_cancel-source-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cancel-source-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cancel-source-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=cancel-source-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=6
+<end of output>
+Test time =   0.32 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cancel-source-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cancel-source-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+79/203 Testing: verified_copy_retry_drain_cancel-candidate-oom
+79/203 Test: verified_copy_retry_drain_cancel-candidate-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cancel-candidate-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cancel-candidate-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=cancel-candidate-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=5
+<end of output>
+Test time =   0.52 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cancel-candidate-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cancel-candidate-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+80/203 Testing: verified_copy_retry_drain_cancel-journal-oom
+80/203 Test: verified_copy_retry_drain_cancel-journal-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cancel-journal-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cancel-journal-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=cancel-journal-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=3
+<end of output>
+Test time =   0.64 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cancel-journal-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cancel-journal-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+81/203 Testing: verified_copy_retry_drain_prior-source-oom
+81/203 Test: verified_copy_retry_drain_prior-source-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "prior-source-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_prior-source-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=prior-source-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=6
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_prior-source-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_prior-source-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+82/203 Testing: verified_copy_retry_drain_cpp-source-oom
+82/203 Test: verified_copy_retry_drain_cpp-source-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cpp-source-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cpp-source-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=Cpp-destructor mode=cpp-source-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=5
+<end of output>
+Test time =   0.74 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cpp-source-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cpp-source-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+83/203 Testing: verified_copy_retry_drain_cpp-copy-source-oom
+83/203 Test: verified_copy_retry_drain_cpp-copy-source-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cpp-copy-source-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cpp-copy-source-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=Cpp-destructor mode=cpp-copy-source-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=5 noRetryAfterFDReuse=1 OOM=11
+<end of output>
+Test time =   1.38 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cpp-copy-source-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cpp-copy-source-oom" time elapsed: 00:00:01
+----------------------------------------------------------
+
+84/203 Testing: verified_copy_retry_drain_cpp-finish
+84/203 Test: verified_copy_retry_drain_cpp-finish
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cpp-finish"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cpp-finish" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=Cpp-destructor mode=cpp-finish actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=0 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.33 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cpp-finish" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cpp-finish" time elapsed: 00:00:00
+----------------------------------------------------------
+
+85/203 Testing: verified_copy_retry_drain_prior-second-journal-oom
+85/203 Test: verified_copy_retry_drain_prior-second-journal-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "prior-second-journal-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_prior-second-journal-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PASS retry route=production-Cworker mode=prior-second-journal-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=3
+<end of output>
+Test time =   0.32 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_prior-second-journal-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_prior-second-journal-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+86/203 Testing: verified_copy_retry_drain_pending-before-finish
+86/203 Test: verified_copy_retry_drain_pending-before-finish
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "pending-before-finish"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_pending-before-finish" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=pending-before-finish CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=1 final=6/1/28/journal_root.enumeration_close expectedNative=28
+PASS retry route=production-Cworker mode=pending-before-finish actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.52 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_pending-before-finish" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_pending-before-finish" time elapsed: 00:00:00
+----------------------------------------------------------
+
+87/203 Testing: verified_copy_retry_drain_pending-after-final-journal-check
+87/203 Test: verified_copy_retry_drain_pending-after-final-journal-check
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "pending-after-final-journal-check"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_pending-after-final-journal-check" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=pending-after-final-journal-check CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=0 final=6/1/28/journal_root.enumeration_close expectedNative=28
+PASS retry route=production-Cworker mode=pending-after-final-journal-check actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.94 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_pending-after-final-journal-check" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_pending-after-final-journal-check" time elapsed: 00:00:00
+----------------------------------------------------------
+
+88/203 Testing: verified_copy_retry_drain_cpp-pending-finish
+88/203 Test: verified_copy_retry_drain_cpp-pending-finish
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cpp-pending-finish"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cpp-pending-finish" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=cpp-pending-finish CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=1 final=0/0/0/ expectedNative=28
+PASS retry route=Cpp-explicit-finish mode=cpp-pending-finish actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.35 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cpp-pending-finish" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cpp-pending-finish" time elapsed: 00:00:00
+----------------------------------------------------------
+
+89/203 Testing: verified_copy_retry_drain_cpp-pending-destructor
+89/203 Test: verified_copy_retry_drain_cpp-pending-destructor
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "cpp-pending-destructor"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_cpp-pending-destructor" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=cpp-pending-destructor CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=1 final=0/0/0/ expectedNative=28
+PASS retry route=Cpp-destructor mode=cpp-pending-destructor actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.33 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_cpp-pending-destructor" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_cpp-pending-destructor" time elapsed: 00:00:00
+----------------------------------------------------------
+
+90/203 Testing: verified_copy_retry_drain_pending-before-finish-second
+90/203 Test: verified_copy_retry_drain_pending-before-finish-second
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "pending-before-finish-second"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_pending-before-finish-second" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=pending-before-finish-second CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=1 final=6/1/28/journal_root.enumeration_close expectedNative=28
+PASS retry route=production-Cworker mode=pending-before-finish-second actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=0
+<end of output>
+Test time =   0.52 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_pending-before-finish-second" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_pending-before-finish-second" time elapsed: 00:00:00
+----------------------------------------------------------
+
+91/203 Testing: verified_copy_retry_drain_pending-before-finish-second-oom
+91/203 Test: verified_copy_retry_drain_pending-before-finish-second-oom
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures" "pending-before-finish-second-oom"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry_drain_pending-before-finish-second-oom" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+PENDING mode=pending-before-finish-second-oom CompleteWhilePending=0 DrainedWhilePending=0 FinalizerReturnedWhilePending=1 Provisional=1 laterConsumedEIO=1 final=6/1/28/journal_root.enumeration_close expectedNative=28
+PASS retry route=production-Cworker mode=pending-before-finish-second-oom actualConsumedClose=1 noExternalObserver=1 readersAndJournalsClosedBeforeDrained=1 RootCode=28 noRetryAfterFDReuse=1 OOM=3
+<end of output>
+Test time =   0.53 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry_drain_pending-before-finish-second-oom" end time: Nov 14 15:51 CET
+"verified_copy_retry_drain_pending-before-finish-second-oom" time elapsed: 00:00:00
+----------------------------------------------------------
+
+144/203 Testing: native_sync_resolution
+144/203 Test: native_sync_resolution
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_sync_resolution_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"native_sync_resolution" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+native resolution: 370 checks PASS
+<end of output>
+Test time =  37.92 sec
+----------------------------------------------------------
+Test Passed.
+"native_sync_resolution" end time: Nov 14 15:51 CET
+"native_sync_resolution" time elapsed: 00:00:37
+----------------------------------------------------------
+
+150/203 Testing: regular_metadata
+150/203 Test: regular_metadata
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_regular_metadata_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"regular_metadata" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+strict native ordinary copy verified
+versioned metadata scope, ACL/xattr replay and explicit-consent checks passed
+scope-1 native ordinary preservation and source-mutation checks passed
+<end of output>
+Test time =   0.68 sec
+----------------------------------------------------------
+Test Passed.
+"regular_metadata" end time: Nov 14 15:51 CET
+"regular_metadata" time elapsed: 00:00:00
+----------------------------------------------------------
+
+151/203 Testing: job_lifecycle
+151/203 Test: job_lifecycle
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_job_lifecycle_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"job_lifecycle" start time: Nov 14 15:51 CET
+Output:
+----------------------------------------------------------
+job lifecycle fixture parent: /home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures
+copy overflow.bin events=64 coalesced=107 bytes=83886080
+copy concurrent.bin events=171 coalesced=0 bytes=83886080
+C v2 original-owner/privilege replay and achieved-field report verified
+native copy, progress, events, cancellation, and worker teardown passed
+<end of output>
+Test time = 131.15 sec
+----------------------------------------------------------
+Test Passed.
+"job_lifecycle" end time: Nov 14 15:54 CET
+"job_lifecycle" time elapsed: 00:02:11
+----------------------------------------------------------
+
+166/203 Testing: reviewed_tree_plan
+166/203 Test: reviewed_tree_plan
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_plan" start time: Nov 14 15:54 CET
+Output:
+----------------------------------------------------------
+changed receipts variant=0
+changed receipts variant=1
+changed receipts variant=2
+changed receipts variant=3
+changed receipts variant=4
+changed receipts variant=5
+cross-tree collision expected=reviewed_tree.cross_tree_case_collision actual=reviewed_tree.cross_tree_case_collision state=6 domain=3 code=18
+<end of output>
+Test time = 180.03 sec
+----------------------------------------------------------
+Test Failed.
+"reviewed_tree_plan" end time: Nov 14 15:57 CET
+"reviewed_tree_plan" time elapsed: 00:03:00
+----------------------------------------------------------
+
+167/203 Testing: sync_session
+167/203 Test: sync_session
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_sync_session_tests"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"sync_session" start time: Nov 14 15:57 CET
+Output:
+----------------------------------------------------------
+sync_session_tests: 5094 checks passed
+<end of output>
+Test time =  16.56 sec
+----------------------------------------------------------
+Test Passed.
+"sync_session" end time: Nov 14 15:57 CET
+"sync_session" time elapsed: 00:00:16
+----------------------------------------------------------
+
+170/203 Testing: verified_copy_retry
+170/203 Test: verified_copy_retry
+Command: "/usr/bin/python3" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/source/tests/run_native_fixture.py" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_tests" "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"verified_copy_retry" start time: Nov 14 15:57 CET
+Output:
+----------------------------------------------------------
+Actual native prefix resume: prefix 65559 bytes plus suffix, full independent SHA, metadata and publication passed
+Native C prepared original/attempt roots: pathless identity binding, cached-terminal root drain and independent lifecycle passed
+Native C prepared original/attempt roots: pathless identity binding, cached-terminal root drain and independent lifecycle passed
+Post-review writable-mapping candidate substitution refused by frozen whole SHA
+Frozen reviewed source tamper refused before a new attempt
+retry: stable C validation/receipts/drain, exact native names, prefix proof, tamper, ambiguity and no-overwrite regressions passed
+<end of output>
+Test time =   5.88 sec
+----------------------------------------------------------
+Test Passed.
+"verified_copy_retry" end time: Nov 14 15:57 CET
+"verified_copy_retry" time elapsed: 00:00:05
+----------------------------------------------------------
+
+175/203 Testing: reviewed_tree_compare
+175/203 Test: reviewed_tree_compare
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--compare-review-only"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_compare" start time: Nov 14 15:57 CET
+Output:
+----------------------------------------------------------
+reviewed_tree_plan Compare review: 88 checks passed
+<end of output>
+Test time =   1.07 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_compare" end time: Nov 14 15:57 CET
+"reviewed_tree_compare" time elapsed: 00:00:01
+----------------------------------------------------------
+
+177/203 Testing: reviewed_tree_changed_receipts
+177/203 Test: reviewed_tree_changed_receipts
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--changed-receipts-only"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_changed_receipts" start time: Nov 14 15:57 CET
+Output:
+----------------------------------------------------------
+changed receipts variant=0
+changed receipts variant=1
+changed receipts variant=2
+changed receipts variant=3
+changed receipts variant=4
+changed receipts variant=5
+reviewed_tree_plan receipt capability checks: 159 checks passed
+<end of output>
+Test time =  24.59 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_changed_receipts" end time: Nov 14 15:57 CET
+"reviewed_tree_changed_receipts" time elapsed: 00:00:24
+----------------------------------------------------------
+
+178/203 Testing: reviewed_tree_private_journal_scope
+178/203 Test: reviewed_tree_private_journal_scope
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--private-journal-scope"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_private_journal_scope" start time: Nov 14 15:57 CET
+Output:
+----------------------------------------------------------
+reviewed_tree_plan protected journal scope: 353 checks passed
+<end of output>
+Test time =   6.83 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_private_journal_scope" end time: Nov 14 15:58 CET
+"reviewed_tree_private_journal_scope" time elapsed: 00:00:06
+----------------------------------------------------------
+
+179/203 Testing: reviewed_tree_progressive_metadata
+179/203 Test: reviewed_tree_progressive_metadata
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--progressive-metadata"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_progressive_metadata" start time: Nov 14 15:58 CET
+Output:
+----------------------------------------------------------
+progressive Scanner source facts, bounded reads, V3/current owner, metadata/ADS revalidation, unknown coverage, budgets and terminal drain PASS
+progressive Scanner actual consumed-close error reaches genuine Root first-error latch PASS
+original Scanner HeldChild close after successful capture-duplicate close reaches borrowed Root before cached terminal PASS
+original Scanner HeldChild close after successful capture-duplicate close reaches borrowed Root before cached terminal PASS
+progressive Scanner allocation exception after actual native read explicitly drains source owners PASS
+reviewed_tree progressive metadata: 4670 checks passed
+<end of output>
+Test time =   7.00 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_progressive_metadata" end time: Nov 14 15:58 CET
+"reviewed_tree_progressive_metadata" time elapsed: 00:00:06
+----------------------------------------------------------
+
+180/203 Testing: reviewed_tree_loss_main
+180/203 Test: reviewed_tree_loss_main
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--loss-main"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_loss_main" start time: Nov 14 15:58 CET
+Output:
+----------------------------------------------------------
+explicit-loss Complete unavailable: closed main-only proof, honest metadata Unknown, bounded two scans/preexecution and prehash cap PASS
+explicit-loss Scanner cancel drains native content clone/original inputs and preserves genuine borrowed Root first close failure PASS
+explicit loss Scanner: 2754 checks passed
+<end of output>
+Test time =   2.32 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_loss_main" end time: Nov 14 15:58 CET
+"reviewed_tree_loss_main" time elapsed: 00:00:02
+----------------------------------------------------------
+
+181/203 Testing: reviewed_tree_cancel_writer_finish
+181/203 Test: reviewed_tree_cancel_writer_finish
+Command: "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests" "--cancel-writer-finish"
+Directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+"reviewed_tree_cancel_writer_finish" start time: Nov 14 15:58 CET
+Output:
+----------------------------------------------------------
+reviewed_tree_plan cancelled writer finish: 51 checks passed
+<end of output>
+Test time =   7.96 sec
+----------------------------------------------------------
+Test Passed.
+"reviewed_tree_cancel_writer_finish" end time: Nov 14 15:58 CET
+"reviewed_tree_cancel_writer_finish" time elapsed: 00:00:07
+----------------------------------------------------------
+
+End testing: Nov 14 15:58 CET
+
+allocation-failure =  16.15 sec*proc
+
+c-api =  16.15 sec*proc
+
+finalization =  20.85 sec*proc
+
+internal-test-profile =   5.21 sec*proc
+
+linux =  20.85 sec*proc
+
+native =  20.85 sec*proc
+
+retry =  16.15 sec*proc
+
+source =   5.21 sec*proc
+

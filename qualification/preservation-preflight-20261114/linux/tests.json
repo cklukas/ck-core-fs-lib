@@ -1,0 +1,14 @@
+{
+  "start": 1794667854.2959461,
+  "end": 1794668302.9820485,
+  "elapsed": 448.68610429763794,
+  "command": [
+    "ctest",
+    "--test-dir",
+    "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build",
+    "--output-on-failure",
+    "-R",
+    "^(publication_preflight_contract|internal_test_hook_source_guard|preflight_nonjoining_lifetime|preflight_c11_native|regular_metadata|verified_copy_retry|reviewed_tree_plan|reviewed_tree_compare|reviewed_tree_changed_receipts|reviewed_tree_loss_main|reviewed_tree_progressive_metadata|reviewed_tree_private_journal_scope|reviewed_tree_cancel_writer_finish|job_lifecycle|sync_session|native_sync_resolution|native_legacy_batch_drain_.*|verified_copy_retry_drain_.*)$"
+  ],
+  "exit": 8
+}

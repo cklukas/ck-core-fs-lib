@@ -1,0 +1,9 @@
+changed receipts variant=0
+changed receipts variant=1
+changed receipts variant=2
+changed receipts variant=3
+changed receipts variant=4
+changed receipts variant=5
+cross-tree collision expected=reviewed_tree.cross_tree_case_collision actual=reviewed_tree.cross_tree_case_collision state=6 domain=3 code=18
+ancestor mutation state=8 partial=1 op=reviewed_tree.root_observer_changed
+reviewed_tree_plan: 796 checks passed (platform admission contracts)

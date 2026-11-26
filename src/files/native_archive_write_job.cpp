@@ -1,6 +1,7 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_archive_write_job.hpp"
+#include "publication_receipt.hpp"
 #include "platform/native_archive_file.hpp"
 #include "platform/prepared_journal_root_bridge.hpp"
 #include "sha256.hpp"
@@ -34,6 +35,7 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
     OperationJournal::Pointer journal;
     std::unique_ptr<OperationJournalFile> file;
     CreatedStagingFile stage;
+    std::optional<SameObjectPublicationReceipt> publication_receipt;
     std::vector<std::byte> expected;
     Sha256 hash;
     Sha256 readback_stream_hash;
@@ -71,6 +73,9 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
         u64(out,request.application_evidence.size());out.insert(out.end(),request.application_evidence.begin(),request.application_evidence.end());return out;
     }
     bool append(OperationJournalState state){
+        if ((state==OperationJournalState::DestinationCommitted || state==OperationJournalState::Complete) && !publication_receipt) {
+            fail(invalid("archive.missing_publication_receipt"));return false;
+        }
         return okay(append_operation_journal_file(*file,*journal,{journal->records().size()+1,0,state,evidence()},request.codec_limits));
     }
     void close_stage()noexcept {
@@ -224,11 +229,11 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
         case NativeArchivePhase::Publish: {
             auto now=stage.entry->inspect_basic();if(!accept(now)||!okay(detail::data_layout_metadata_unchanged(*verify_before,*now.value())))break;
             progress.publication_attempted=true;progress.publication_uncertain=true;
-            auto published=stage.entry->publish_noreplace(*request.destination,request.destination_name);
+            auto published=publish_same_object_noreplace(*stage.entry,*request.destination,request.destination_name);
             // Both concrete native publishers reserve Changed for a proven
             // pre-publication refusal; post-effect ambiguity is Unknown.
             if(!published.value()&&published.state()==ObservationState::Changed)progress.publication_uncertain=false;
-            if(okay(published)){progress.published=true;progress.publication_uncertain=false;progress.phase=NativeArchivePhase::Committed;}break;}
+            if(accept(published)){publication_receipt=std::move(published).take_value();progress.published=true;progress.publication_uncertain=false;progress.phase=NativeArchivePhase::Committed;}break;}
         case NativeArchivePhase::Committed:
             if(append(OperationJournalState::DestinationCommitted))progress.phase=NativeArchivePhase::CloseFile;break;
         case NativeArchivePhase::CloseFile:

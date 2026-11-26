@@ -1,0 +1,12 @@
+{
+  "start": 1794667506.276454,
+  "end": 1794667507.058341,
+  "elapsed": 0.7818870544433594,
+  "command": [
+    "ctest",
+    "--test-dir",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build",
+    "--output-on-failure"
+  ],
+  "exit": 0
+}

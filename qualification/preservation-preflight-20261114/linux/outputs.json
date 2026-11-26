@@ -1,0 +1,50 @@
+{
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_legacy_batch_drain_linux_tests": {
+    "sha256": "c7dd4bf8793f329b25201da352f43bc6de5aa7fb4a11dd8c71a713de53462a9b",
+    "mtime_utc": "2026-11-14T14:50:38.144979+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_job_lifecycle_tests": {
+    "sha256": "11d109c56dabc9268fe1401123cd61ff79c767abf58fd536392955052d918647",
+    "mtime_utc": "2026-11-14T14:50:44.354271+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_drain_linux_tests": {
+    "sha256": "7f5d989945219656fbdf09a24c442ea3a9ff144f25ae6f2e6d8126683cff3115",
+    "mtime_utc": "2026-11-14T14:50:43.596910+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/libck-core-fs-lib.so.0.5.0": {
+    "sha256": "fb544a14f5ffc5d30f7307fd36dc49ce652b1364cbb1d28c83229a96bb404207",
+    "mtime_utc": "2026-11-14T14:50:35.377014+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_regular_metadata_tests": {
+    "sha256": "d62a69fc5114f332bcbd548f5c424bdafe173cc99b2541c31abe9383583e9dfb",
+    "mtime_utc": "2026-11-14T14:50:44.512899+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_preflight_lifetime_tests": {
+    "sha256": "2d66ee873208061faa54233013a532bca2d8d26ea0c0e9f9294ddd00ab85b02e",
+    "mtime_utc": "2026-11-14T14:50:35.857008+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_sync_session_tests": {
+    "sha256": "0db6606e8582802cc2bdaf25f7aaf1b2d499128dbb9119eb531d11db357070d4",
+    "mtime_utc": "2026-11-14T14:50:53.812782+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_preflight_c11": {
+    "sha256": "485fc136c98d85d6e79feecc9e84babc296195b4878da7f9a717ad2021927303",
+    "mtime_utc": "2026-11-14T14:50:36.602733+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests": {
+    "sha256": "d55a5dec1d1607d46e55632125588295a1eb9f95b03cfba75c42326f21e95a7b",
+    "mtime_utc": "2026-11-14T14:50:53.248789+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_verified_copy_retry_tests": {
+    "sha256": "a0865d713c64b8067b25c6dd63e5e016585e07e1119a8d74d10bf593379dbeee",
+    "mtime_utc": "2026-11-14T14:50:52.300801+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_native_sync_resolution_tests": {
+    "sha256": "94701e18170f81346c943c52b9988edb0f3742161783af13218f559add1eff09",
+    "mtime_utc": "2026-11-14T14:50:44.956893+00:00"
+  },
+  "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_publication_preflight_tests": {
+    "sha256": "e7fa2c41da66c34eff97f79b197467ca4433de5634875f95dff80006b1ce881f",
+    "mtime_utc": "2026-11-14T14:50:27.453114+00:00"
+  }
+}

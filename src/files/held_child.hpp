@@ -35,6 +35,9 @@ public:
                                           std::stop_token stop = {}) const;
     // Worker-only native qualification on the exact retained object.
     Observation<bool> qualify_ordinary_regular_metadata() const;
+    // Read-only policy/provider eligibility through this retained object and
+    // its native metadata-query view. Does not capture streams or grant replay.
+    Observation<bool> qualify_preservation_metadata(const MetadataReplayPolicy&) const;
     Observation<std::unique_ptr<OpenedEntry>> open_directory_metadata_target(const MetadataReplayPolicy&) const;
     Observation<MetadataReplaySnapshot> capture_metadata(MetadataReplayPolicy policy, std::stop_token stop = {}) const;
     Observation<bool> verify_metadata_source(const MetadataReplaySnapshot&, std::stop_token stop = {}) const;

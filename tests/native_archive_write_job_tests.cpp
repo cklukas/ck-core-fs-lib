@@ -19,6 +19,7 @@ namespace {
 bool deny_new=false,arm=false,stage_known=false,publication_linked=false,journal_known=false;
 dev_t journal_dev=0,dest_dev=0;ino_t journal_ino=0,dest_ino=0;int journal_closes=0;
 const char* mode="positive";dev_t stage_dev=0;ino_t stage_ino=0;
+int stage_writer=-1,observation_closes=0;
 int close_calls=0,reused_fd=-1,partial_calls=0;unsigned native_calls=0,stage_content_calls=0;bool injected=false,close_injected=false;
 bool stage(int fd){struct stat s{};return stage_known&&fstat(fd,&s)==0&&s.st_dev==stage_dev&&s.st_ino==stage_ino;}
 }
@@ -26,7 +27,7 @@ void* operator new(std::size_t n){if(deny_new)throw std::bad_alloc();if(void* p=
 void operator delete(void* p)noexcept{std::free(p);} void operator delete(void* p,std::size_t)noexcept{std::free(p);}
 extern "C" int __real_ftruncate(int,off_t);
 extern "C" int __wrap_ftruncate(int fd,off_t size){if(arm)++native_calls;
- if(arm){struct stat s{};assert(fstat(fd,&s)==0);stage_known=true;stage_dev=s.st_dev;stage_ino=s.st_ino;
+ if(arm){struct stat s{};assert(fstat(fd,&s)==0);stage_known=true;stage_writer=fd;stage_dev=s.st_dev;stage_ino=s.st_ino;
   if(!strcmp(mode,"resize")){injected=true;errno=ENOSPC;return -1;}}
  return __real_ftruncate(fd,size);
 }
@@ -45,12 +46,16 @@ extern "C" int __wrap_fsync(int fd){if(arm)++native_calls;
 if(arm&&stage(fd)&&(!strcmp(mode,"flush")||!strcmp(mode,"first-enospc-close-oom"))&&!injected){injected=true;errno=!strcmp(mode,"flush")?EIO:ENOSPC;return -1;}return __real_fsync(fd);}
 extern "C" int __real_close(int);
 extern "C" int __wrap_close(int fd){if(arm)++native_calls;
- const bool ours=arm&&stage(fd);if(ours)++close_calls;
+ // Match the writer descriptor, not every read-only observation of its inode.
+ const bool ours=arm&&fd==stage_writer&&stage(fd);
+ const bool observation=arm&&fd!=stage_writer&&stage(fd);
+ if(ours)++close_calls;if(observation)++observation_closes;
  struct stat js{};if(arm&&journal_known&&fstat(fd,&js)==0&&js.st_dev==journal_dev&&js.st_ino==journal_ino)++journal_closes;
  const int r=__real_close(fd);
- if(ours&&(!strcmp(mode,"close")||!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom"))&&!close_injected){
+ if(((ours&&(!strcmp(mode,"close")||!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom")))||
+     (observation&&(!strcmp(mode,"observation-close")||!strcmp(mode,"observation-close-oom"))))&&!close_injected){
   injected=true;close_injected=true;assert(r==0);reused_fd=open("/dev/null",O_RDONLY|O_CLOEXEC);assert(reused_fd==fd);
-  if(!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom"))deny_new=true;errno=EIO;return -1;}
+  if(!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom")||!strcmp(mode,"observation-close-oom"))deny_new=true;errno=EIO;return -1;}
  return r;
 }
 extern "C" int __real_linkat(int,const char*,int,const char*,int);
@@ -163,11 +168,17 @@ int main(int argc,char** argv){assert(argc==3);mode=argv[2];assert(getuid()!=0);
  else if(!strcmp(mode,"post-link-file-flush")||!strcmp(mode,"post-link-parent-flush")){
   assert(publication_linked&&p.publication_attempted&&!p.published);struct stat s{};assert(stat((base+"/dest/archive").c_str(),&s)==0&&s.st_size==size);
   detail::PreparedJournalConsumerFailure f;assert(detail::read_prepared_journal_consumer_failure(*root,f)&&!f.pending&&f.code==EIO);
+ }else if(!strcmp(mode,"observation-close")||!strcmp(mode,"observation-close-oom")){
+  assert(observation_closes==1&&close_injected&&publication_linked&&p.phase==NativeArchivePhase::NeedsReconciliation);
+  struct stat s{};assert(stat((base+"/dest/archive").c_str(),&s)==0&&s.st_size==size);
+  auto journal=take(open_native_operation_journal_file(take(NativeAbsolutePath::from_posix(base+"/private")),name("journal"),false));
+  auto decoded=take(load_operation_journal(*journal));
+  assert(!decoded.tail&&decoded.journal->state(0)!=OperationJournalState::Complete);take(journal->finish_io());
  }else if(strcmp(mode,"close")&&strcmp(mode,"close-oom")&&strcmp(mode,"first-enospc-close-oom")){struct stat s{};assert(lstat((base+"/dest/archive").c_str(),&s)!=0&&errno==ENOENT);}
  struct stat hint{};assert(lstat((base+"/dest/hint").c_str(),&hint)!=0&&errno==ENOENT);
  if(!strcmp(mode,"first-enospc-close-oom"))assert(!p.published);
  if(p.failure)assert(p.failure->operation[0]);
- if(!strcmp(mode,"close")||!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom")){detail::PreparedJournalConsumerFailure f;assert(detail::read_prepared_journal_consumer_failure(*root,f)&&!f.pending&&f.domain==ErrorDomain::Posix&&f.code==(!strcmp(mode,"first-enospc-close-oom")?ENOSPC:EIO));assert(p.failure&&p.failure->code==f.code&&p.failure->domain==f.domain&&p.failure->operation==f.operation);}
+ if(!strcmp(mode,"close")||!strcmp(mode,"close-oom")||!strcmp(mode,"first-enospc-close-oom")||!strcmp(mode,"observation-close")||!strcmp(mode,"observation-close-oom")){detail::PreparedJournalConsumerFailure f;assert(detail::read_prepared_journal_consumer_failure(*root,f)&&!f.pending&&f.domain==ErrorDomain::Posix&&f.code==(!strcmp(mode,"first-enospc-close-oom")?ENOSPC:EIO));assert(p.failure&&p.failure->code==f.code&&p.failure->domain==f.domain&&p.failure->operation==f.operation);}
  job.reset();directory.reset();parent.reset();auto finish=root->finish_io();if(success||cancelled)assert(finish.value());
  std::printf("archive mode=%s PASS close=%d sparse=%d published=%d\n",mode,close_calls,success,p.published);
 }

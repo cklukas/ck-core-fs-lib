@@ -124,7 +124,8 @@ void native_positive(Fixture& fixture) {
     yes(job->approve());assert(!job->approve().value());finish(*job);yes(job->finish_io());
 #ifdef __APPLE__
     assert(job->state()==VerifiedCopyRetryState::ReviewRequired&&job->failure()&&job->failure()->state==ObservationState::Unsupported);
-    assert(job->failure()->error.operation=="create_staging_file.fd_publication_unqualified");assert(missing(*fixture.directory,fixture.final_name));
+    assert(job->failure()->error.operation=="preflight.fd_publication_unqualified");assert(missing(*fixture.directory,fixture.final_name));
+    assert(missing(*fixture.journal_directory,fixture.attempt_name));
     std::puts("Mac native strong publication correctly Unsupported; no positive resume claimed");
 #else
     if(job->failure())std::fprintf(stderr,"copy failed %s\n",job->failure()->error.operation.c_str());
@@ -283,7 +284,12 @@ void c_prepared_roots(Fixture& fixture,bool finish_before_execution) {
     ckfer_release(job);
     assert(missing(*fixture.directory,fixture.attempt_name));
     auto opened=take(fixture.journal_directory->open_directory_child(child));
-    assert(!missing(*opened,fixture.attempt_name));fixture.unchanged();
+#ifdef __APPLE__
+    assert(missing(*opened,fixture.attempt_name));
+#else
+    assert(!missing(*opened,fixture.attempt_name));
+#endif
+    fixture.unchanged();
     std::puts("Native C prepared original/attempt roots: pathless identity binding, cached-terminal root drain and independent lifecycle passed");
 }
 }

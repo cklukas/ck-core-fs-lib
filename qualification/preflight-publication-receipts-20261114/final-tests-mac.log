@@ -1,0 +1,23 @@
+Test project /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/build
+    Start  1: publication_preflight_contract
+1/7 Test  #1: publication_preflight_contract ....   Passed    0.15 sec
+    Start  2: internal_test_hook_source_guard
+2/7 Test  #2: internal_test_hook_source_guard ...   Passed    1.36 sec
+    Start  3: preflight_nonjoining_lifetime
+3/7 Test  #3: preflight_nonjoining_lifetime .....   Passed    0.17 sec
+    Start  4: preflight_c11_native
+4/7 Test  #4: preflight_c11_native ..............   Passed    0.65 sec
+    Start 29: hardlink_source_capture
+5/7 Test #29: hardlink_source_capture ...........   Passed    0.21 sec
+    Start 41: regular_metadata
+6/7 Test #41: regular_metadata ..................   Passed    0.18 sec
+    Start 42: job_lifecycle
+7/7 Test #42: job_lifecycle .....................   Passed    0.35 sec
+
+100% tests passed out of 7
+
+Label Time Summary:
+internal-test-profile    =   1.36 sec*proc (1 test)
+source                   =   1.36 sec*proc (1 test)
+
+Total Test time (real) =   3.08 sec

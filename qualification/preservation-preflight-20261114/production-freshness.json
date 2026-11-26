@@ -1,0 +1,13 @@
+{
+  "start": 1794667459.198556,
+  "end": 1794667459.574531,
+  "elapsed": 0.3759751319885254,
+  "command": [
+    "cmake",
+    "--build",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/production",
+    "--parallel",
+    "4"
+  ],
+  "exit": 0
+}

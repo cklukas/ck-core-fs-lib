@@ -1,0 +1,21 @@
+{
+  "start": 1794666811.870958,
+  "end": 1794667099.641726,
+  "elapsed": 287.7707679271698,
+  "command": [
+    "cmake",
+    "--build",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build",
+    "--parallel",
+    "4",
+    "--target",
+    "ck_fs_publication_preflight_tests",
+    "ck_fs_preflight_c11",
+    "ck_fs_preflight_lifetime_tests",
+    "ck_fs_regular_metadata_tests",
+    "ck_fs_verified_copy_retry_tests",
+    "ck_fs_reviewed_tree_plan_tests",
+    "ck_fs_job_lifecycle_tests"
+  ],
+  "exit": 0
+}

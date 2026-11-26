@@ -1,0 +1,10 @@
+{
+  "host": "Linux rpi4 6.18.34+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.34-1+rpt1 (2026-06-09) aarch64 GNU/Linux",
+  "provider": "ext4 rw,noatime",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "outputs": {
+    "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests": "0e512cd6127ab411198e26705a1cf33960b6ff6da628b25c787f50101e3b7d70",
+    "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_copy_source_close_linux_tests": "0ce62e68564f219e17a77bd857dbc37089f724007256cdacbef67961db7ac7ae",
+    "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/libck-core-fs-lib.so.0.5.0": "734a24b179d3e627668f10c6c4abd322a7d5baa7fcb304b43febddf77eb972ee"
+  }
+}

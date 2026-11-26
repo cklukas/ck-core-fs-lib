@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-14",
+  "scope": "B-00 read-only preflight and B-01 same-object publication receipt; no Darwin mutation enabled",
+  "source_head": "f329b3cb3b90d078079eb8084f03471e811ad232",
+  "uncommitted_changes": true,
+  "source_manifest_sha256": "868b2c5d25ea47187f5027790b1017d6ca5df63f69866228225c520f66eafde8",
+  "same_source_bytes_on_mac_and_linux": true,
+  "current_library_sources_match_tested_snapshot": true,
+  "host": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "mac_provider": "case-sensitive APFS, ownership enabled, ordinary user, PRO-BLADE fixtures",
+  "assets": "none; headless backend",
+  "tests": {
+    "mac_ctest": "7/7",
+    "linux_ctest": "37/37",
+    "installed_legacy_c": "1/1",
+    "installed_preflight_c11": "passed: input validation, exact names, snapshot/cancel/drain, concurrency limit, zero effects",
+    "installed_mac_audit": "6/6",
+    "independent_fixture_inspection": "original and same-name foreign bytes preserved; destination and journal empty",
+    "actual_loaded_library_verified": true
+  },
+  "mac_production_build": {
+    "start": 1794664251.3798668,
+    "end": 1794664317.8069718,
+    "elapsed": 66.42710494995117,
+    "target": "Release BUILD_TESTING=OFF browser=OFF, -j4, installed SDK",
+    "exit": 0
+  },
+  "final_mac_rebuild": {
+    "start": 1794664929.2556548,
+    "end": 1794664938.0948749,
+    "elapsed": 8.83922004699707,
+    "exit": 0
+  },
+  "timing_analysis": "Previous clean Release OFF/browser OFF: 124 TU/129 steps, -j2, 172.18 s. This clean build: 127 TU/132 steps, -j4, 66.43 s including configure/install; fresh output directory, no compiler launcher, all 127 TUs compiled. Parallelism and host load differ. Initial test build had header include errors, corrected; retained rsync mtimes were audited and affected consumers explicitly rebuilt. Final receipt-close change rebuilt both matching Mac configurations and the Linux cohort. Linux initial Release run was stopped task-locally for slow compilation and replaced by Debug -O0 -g0, -j3; no prior same-profile Linux timing baseline claimed.",
+  "outputs": {
+    "/Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck-core-fs-lib.0.5.0.dylib": {
+      "sha256": "c5c98c5289614f80d3fe863f40f81203510183f1ce58f486c2e19d79d5b18c86",
+      "mtime_utc": "2026-11-14T14:02:17+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/consumer-build/preflight_installed": {
+      "sha256": "3e9609021d6f3b1066ead888e746ef36959e8a942cb6640edd956876230e3680",
+      "mtime_utc": "2026-11-14T13:52:46.514208+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/consumer-build/audit/darwin_c_api_audit": {
+      "sha256": "cd6f38fd77e265662b7dd2826e030f255b047ddda0c645024e2c3153475c8ff9",
+      "mtime_utc": "2026-11-14T13:52:46.906372+00:00"
+    },
+    "/Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/consumer-build/legacy/ck_core_fs_installed_consumer": {
+      "sha256": "e50635f7a36c63626f51b133c3a357fd0ef852d61456c3c0c941c954ef2132ec",
+      "mtime_utc": "2026-11-14T13:52:46.800959+00:00"
+    }
+  },
+  "linux": {
+    "host": "Linux rpi4 6.18.34+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.34-1+rpt1 (2026-06-09) aarch64 GNU/Linux",
+    "provider": "ext4 rw,noatime",
+    "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+    "outputs": {
+      "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests": "0e512cd6127ab411198e26705a1cf33960b6ff6da628b25c787f50101e3b7d70",
+      "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_copy_source_close_linux_tests": "0ce62e68564f219e17a77bd857dbc37089f724007256cdacbef67961db7ac7ae",
+      "/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/libck-core-fs-lib.so.0.5.0": "734a24b179d3e627668f10c6c4abd322a7d5baa7fcb304b43febddf77eb972ee"
+    }
+  },
+  "preserved_failures": [
+    "Initial include-path build errors",
+    "Mac lifecycle cancellation expectation after earlier Unsupported result",
+    "Linux archive close fixture counted read-only observation as writer; fixed descriptor-specific injection, added observation-close and observation-close-oom cases",
+    "Verification-handle close now latched before receipt even without an outer journal observer"
+  ],
+  "remaining_gates": [
+    "Darwin created-object publication/ownership remains Unsupported",
+    "No positive Mac copy/move/tree/restart qualification",
+    "Preservation/space/stability preflight and integration across tree/sync/retry/move families incomplete",
+    "Interrupted-move repeated-request reconciliation remains B-03 work",
+    "No Windows/provider expansion/sanitizer/power-loss or GUI qualification"
+  ],
+  "cleanup": "Completed: task-owned Mac producer/test build trees and PRO-BLADE fixtures removed; remote task workspace removed after matching source manifests and saving logs/hashes. Retained one frozen Mac source snapshot, current normal installed SDK and small C consumer build. Prior audit snapshots and unrelated active work preserved.",
+  "evidence": {
+    "build-freshness-record.json": "dc835351aa5723d14b1ca2e24424c5f16c831c2b8bb9353e6b9ffada2e0c2c58",
+    "build-freshness.log": "8977f61ccc5c5f0a271703801859ec55d056919fda177ddaaf67046c6a114b0f",
+    "build-initial.json": "b2c6be33450a2b04525f87bea601662a747550a7dd51079139e6947857f8eba7",
+    "build-initial.log": "69ee86a6e12d332496ea4aa6551e619dfb3689a34ef0247e170a945f103bb7c9",
+    "consumer-build-record.json": "9f07aae11e62e563d7b5352cfac7d8279b7b55ff4cd861d0d9a31c5c19a61c14",
+    "failed-fixture-before-cleanup.json": "65efb47fdd6696caa23d34d7b1fc03198ce4d0a36ba6d05074babe5dd2c6970d",
+    "final-build-record.json": "31f3bb037b6845f885869ba7e766fad746ebcef552f89f2a8b58786592da4f9f",
+    "final-build.log": "e68d6fbb7b6fc3476559e617a73ae89891e41eed7cfae6c19bc0005fe4a340e7",
+    "final-consumer-tests.log": "d73817d3bd15005255bd274e945cb4a7f4bc5082a1bd59c9081c88934ae154d1",
+    "final-loaded-libraries.log": "7f4f9460b0e68b80bb5e54dcbe8700140f292a6fcd1e624110399ff040f5a183",
+    "final-tests-mac.log": "27c6a0a5ccb91a1c2e60dddefb039d13b4e83bad439f46bde326418685c54c98",
+    "lifecycle-build-record.json": "98b6e901d65d83500f93cbe0c08eff89a78d4fe33b82fe3ee2b72dda68af29e4",
+    "linux-build-initial.json": "82c57a4516d79dacef1e6d3f712230dbdbce794ec7006ffed3d7711368dcd35d",
+    "linux-environment.json": "30c231746a11d4ecfbbf8b3939466628081c078e94558401ac08902a4618fcbb",
+    "linux-final-build-record.json": "ddeac7d6bf5e4477812e80c0db2692ff8bf2c4d3827ed7ef3ded40b0bfe74486",
+    "linux-final-build.log": "25eb03c7d0b821643379c2455981e0b88f150bed95b869f9d2096ebfbfb6559d",
+    "linux-final-tests.log": "680885f7f86554efbca7a48059d9c07d136187d7e676c8fc21766402576a194a",
+    "linux-regression-build-record.json": "2ca70e5c7512ed361f7c04da84eea7203da1692781852f923f4af8508f3ee588",
+    "linux-regression-build.log": "22c539de0cc3d4c03f4343585abff85a8c0245d83b3ccd8052a8d616a135ce18",
+    "linux-release-interrupted.json": "88fd9ef518a2c022754af27f7860ada523ad5c81cd7f711165cb4faa13e3c1d4",
+    "linux-tests-initial.log": "f7297f9159e93082e1ee4ec48d546c1f7d5774932a0d37f0798666ccd1e7c95d",
+    "production-record.json": "b7484a22b3cd38230fc285896ace5a4750c5aa39a58fefd1199d9ee42ba50823",
+    "production.log": "e79c9a0a7048c65eaa750f417ff9aa9eaea9b94314c815e53f916fef413a732c",
+    "regression-tests-initial.log": "66a8b3a62b05a241fd6b74e9ade08c773d2bed646fb82b53d94bdcb0dc576762",
+    "source-final.json": "868b2c5d25ea47187f5027790b1017d6ca5df63f69866228225c520f66eafde8"
+  }
+}

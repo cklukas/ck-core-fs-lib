@@ -1,0 +1,12 @@
+{
+  "start": 1794668410.5295427,
+  "end": 1794668651.0166593,
+  "elapsed": 240.48711729049683,
+  "exit": 0,
+  "command": [
+    "/home/klukas/tmp/ckfs-preservation-20261114-6b28/build/ck_fs_reviewed_tree_plan_tests"
+  ],
+  "outer_timeout_seconds": 600,
+  "fixture_root": "/home/klukas/tmp/ckfs-preservation-20261114-6b28/fixtures",
+  "internal_checks": "Unchanged original executable; CTest fixture environment; no concurrent task tests; no assertions or internal step bounds changed"
+}

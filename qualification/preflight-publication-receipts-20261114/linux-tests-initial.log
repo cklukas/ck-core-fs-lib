@@ -1,0 +1,140 @@
+Internal ctest changing into directory: /home/klukas/tmp/ckfs-preflight-20261114-9c41/build
+Test project /home/klukas/tmp/ckfs-preflight-20261114-9c41/build
+      Start   2: publication_preflight_contract
+ 1/35 Test   #2: publication_preflight_contract ..........................   Passed    0.01 sec
+      Start   6: preflight_nonjoining_lifetime
+ 2/35 Test   #6: preflight_nonjoining_lifetime ...........................   Passed    0.01 sec
+      Start   7: preflight_c11_native
+ 3/35 Test   #7: preflight_c11_native ....................................   Passed    0.16 sec
+      Start  28: native_copy_source_close_linux_upstream-protocol-oom
+ 4/35 Test  #28: native_copy_source_close_linux_upstream-protocol-oom ....   Passed    0.01 sec
+      Start  29: native_copy_source_close_linux_upstream-finalizer-oom
+ 5/35 Test  #29: native_copy_source_close_linux_upstream-finalizer-oom ...   Passed    0.01 sec
+      Start  30: native_copy_source_close_linux_success
+ 6/35 Test  #30: native_copy_source_close_linux_success ..................   Passed    0.12 sec
+      Start  31: native_copy_source_close_linux_cancel
+ 7/35 Test  #31: native_copy_source_close_linux_cancel ...................   Passed    0.06 sec
+      Start  32: native_copy_source_close_linux_eio
+ 8/35 Test  #32: native_copy_source_close_linux_eio ......................   Passed    0.09 sec
+      Start  33: native_copy_source_close_linux_eio-cancel
+ 9/35 Test  #33: native_copy_source_close_linux_eio-cancel ...............   Passed    0.05 sec
+      Start  34: native_copy_source_close_linux_eio-prior
+10/35 Test  #34: native_copy_source_close_linux_eio-prior ................   Passed    0.11 sec
+      Start  35: native_copy_source_close_linux_eio-prior-oom
+11/35 Test  #35: native_copy_source_close_linux_eio-prior-oom ............   Passed    0.11 sec
+      Start  36: native_copy_source_close_linux_eio-prior-oom-cancel
+12/35 Test  #36: native_copy_source_close_linux_eio-prior-oom-cancel .....   Passed    0.06 sec
+      Start  37: native_copy_source_close_linux_close-oom
+13/35 Test  #37: native_copy_source_close_linux_close-oom ................   Passed    0.10 sec
+      Start  38: native_copy_source_close_linux_close-oom-cancel
+14/35 Test  #38: native_copy_source_close_linux_close-oom-cancel .........   Passed    0.05 sec
+      Start  39: native_copy_source_close_linux_protocol-oom
+15/35 Test  #39: native_copy_source_close_linux_protocol-oom .............   Passed    0.07 sec
+      Start 182: native_archive_positive
+16/35 Test #182: native_archive_positive .................................***Failed    0.68 sec
+ck_fs_native_archive_write_job_tests: /home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/native_archive_write_job_tests.cpp:114: int main(int, char**): Assertion `close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1)' failed.
+Traceback (most recent call last):
+  File "/home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests', '/home/klukas/tmp/ckfs-preflight-20261114-9c41/tmp/native-contract-ink_0226', 'positive']' died with <Signals.SIGABRT: 6>.
+
+      Start 183: native_archive_partial
+17/35 Test #183: native_archive_partial ..................................***Failed    0.68 sec
+ck_fs_native_archive_write_job_tests: /home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/native_archive_write_job_tests.cpp:114: int main(int, char**): Assertion `close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1)' failed.
+Traceback (most recent call last):
+  File "/home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests', '/home/klukas/tmp/ckfs-preflight-20261114-9c41/tmp/native-contract-q269zuau', 'partial']' died with <Signals.SIGABRT: 6>.
+
+      Start 184: native_archive_cancel
+18/35 Test #184: native_archive_cancel ...................................   Passed    0.19 sec
+      Start 185: native_archive_cancel-before
+19/35 Test #185: native_archive_cancel-before ............................   Passed    0.14 sec
+      Start 186: native_archive_cancel-after-publish
+20/35 Test #186: native_archive_cancel-after-publish .....................***Failed    0.69 sec
+ck_fs_native_archive_write_job_tests: /home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/native_archive_write_job_tests.cpp:114: int main(int, char**): Assertion `close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1)' failed.
+Traceback (most recent call last):
+  File "/home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests', '/home/klukas/tmp/ckfs-preflight-20261114-9c41/tmp/native-contract-rfzd2r9z', 'cancel-after-publish']' died with <Signals.SIGABRT: 6>.
+
+      Start 187: native_archive_occupied
+21/35 Test #187: native_archive_occupied .................................   Passed    0.59 sec
+      Start 188: native_archive_resize
+22/35 Test #188: native_archive_resize ...................................   Passed    0.19 sec
+      Start 189: native_archive_write
+23/35 Test #189: native_archive_write ....................................   Passed    0.25 sec
+      Start 190: native_archive_flush
+24/35 Test #190: native_archive_flush ....................................   Passed    0.23 sec
+      Start 191: native_archive_publish
+25/35 Test #191: native_archive_publish ..................................   Passed    0.59 sec
+      Start 192: native_archive_close
+26/35 Test #192: native_archive_close ....................................***Failed    0.64 sec
+ck_fs_native_archive_write_job_tests: /home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/native_archive_write_job_tests.cpp:114: int main(int, char**): Assertion `close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1)' failed.
+Traceback (most recent call last):
+  File "/home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests', '/home/klukas/tmp/ckfs-preflight-20261114-9c41/tmp/native-contract-37afamaw', 'close']' died with <Signals.SIGABRT: 6>.
+
+      Start 193: native_archive_close-oom
+27/35 Test #193: native_archive_close-oom ................................***Failed    0.62 sec
+ck_fs_native_archive_write_job_tests: /home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/native_archive_write_job_tests.cpp:114: int main(int, char**): Assertion `close_calls==calls&&close_calls==((!strcmp(mode,"cancel-before")||!strcmp(mode,"journal-write"))?0:1)' failed.
+Traceback (most recent call last):
+  File "/home/klukas/tmp/ckfs-preflight-20261114-9c41/source/tests/run_native_fixture.py", line 27, in <module>
+    subprocess.run([binary, work, *arguments], check=True, env=env, timeout=150)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/klukas/tmp/ckfs-preflight-20261114-9c41/build/ck_fs_native_archive_write_job_tests', '/home/klukas/tmp/ckfs-preflight-20261114-9c41/tmp/native-contract-5xohu6v6', 'close-oom']' died with <Signals.SIGABRT: 6>.
+
+      Start 194: native_archive_first-enospc-close-oom
+28/35 Test #194: native_archive_first-enospc-close-oom ...................   Passed    0.19 sec
+      Start 195: native_archive_invalid
+29/35 Test #195: native_archive_invalid ..................................   Passed    0.14 sec
+      Start 196: native_archive_root-overlap
+30/35 Test #196: native_archive_root-overlap .............................   Passed    0.16 sec
+      Start 197: native_archive_journal-write
+31/35 Test #197: native_archive_journal-write ............................   Passed    0.16 sec
+      Start 198: native_archive_post-link-file-flush
+32/35 Test #198: native_archive_post-link-file-flush .....................   Passed    0.60 sec
+      Start 199: native_archive_post-link-parent-flush
+33/35 Test #199: native_archive_post-link-parent-flush ...................   Passed    0.60 sec
+      Start 200: native_archive_crash-before-publish
+34/35 Test #200: native_archive_crash-before-publish .....................   Passed    0.59 sec
+      Start 201: native_archive_crash-after-publish
+35/35 Test #201: native_archive_crash-after-publish ......................   Passed    1.04 sec
+
+86% tests passed, 5 tests failed out of 35
+
+Label Time Summary:
+allocation-failure    =   0.83 sec*proc (12 tests)
+finalization          =   0.83 sec*proc (12 tests)
+linux                 =   0.83 sec*proc (12 tests)
+native                =   0.83 sec*proc (12 tests)
+
+Total Test time (real) =  10.03 sec
+
+The following tests FAILED:
+	182 - native_archive_positive (Failed)
+	183 - native_archive_partial (Failed)
+	186 - native_archive_cancel-after-publish (Failed)
+	192 - native_archive_close (Failed)
+	193 - native_archive_close-oom (Failed)
+Errors while running CTest

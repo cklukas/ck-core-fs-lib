@@ -165,6 +165,11 @@ public:
         std::shared_ptr<const HeldChild>,MetadataReplayPolicy,MetadataCaptureLimits={},
         std::shared_ptr<MetadataCaptureBudget> = {},
         std::shared_ptr<const MetadataCaptureFailureLatch> cleanup_latch = {});
+    // Metadata query only. advance stops at OpenChannels and cannot open or
+    // read content. finish_io closes only the acquired query view.
+    static Observation<std::unique_ptr<MetadataCaptureJob>> begin_inventory(
+        std::shared_ptr<const HeldChild>,MetadataReplayPolicy,MetadataCaptureLimits={},
+        std::shared_ptr<const MetadataCaptureFailureLatch> cleanup_latch = {});
     static Observation<std::unique_ptr<MetadataCaptureJob>> begin_directory(
         std::shared_ptr<const DirectoryCursor>,MetadataReplayPolicy,MetadataCaptureLimits={},
         std::shared_ptr<MetadataCaptureBudget> = {},

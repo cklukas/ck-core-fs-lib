@@ -316,7 +316,11 @@ ckfe_job_snapshot poll(ckfe_job *job) {
     Error error;
     ckfe_job_snapshot snapshot{};
     ok(ckfe_job_poll(job, &snapshot, &error.value), error);
-    if (!active(snapshot.state) && snapshot.state != CKFE_JOB_COMPLETED && snapshot.state != CKFE_JOB_CANCELLED)
+    if (!active(snapshot.state) && snapshot.state != CKFE_JOB_COMPLETED && snapshot.state != CKFE_JOB_CANCELLED
+#ifdef __APPLE__
+        && snapshot.state != CKFE_JOB_UNSUPPORTED
+#endif
+    )
         std::fprintf(stderr, "Unexpected job state=%s domain=%d code=%lld operation=%s\n",
             ckfe_job_state_name(snapshot.state), static_cast<int>(error.value.domain),
             static_cast<long long>(error.value.code), error.value.operation ? error.value.operation : "");
@@ -398,22 +402,24 @@ void completed_copy(Fixture &fixture, bool concurrent_drain) {
 #ifdef __APPLE__
     const auto source_before=mac_capability_fixture::observe(fixture.source_path,false);
     const auto target_before=mac_capability_fixture::observe(fixture.destination_path);
+    const auto journal_admission_before=mac_capability_fixture::observe(fixture.journal);
 #endif
     auto *job = fixture.start(name, concurrent_drain);
     Events events;
     const auto terminal = wait(job, concurrent_drain ? &events : nullptr);
 #ifdef __APPLE__
-    assert(terminal.state==CKFE_JOB_RECOVERY_REQUIRED&&terminal.processed_bytes==0&&terminal.processed_items==1);
+    assert(terminal.state==CKFE_JOB_UNSUPPORTED&&terminal.processed_bytes==0&&terminal.processed_items==0);
     Error failure;ckfe_job_snapshot snapshot{};
     ok(ckfe_job_poll(job,&snapshot,&failure.value),failure);
     assert(failure.value.domain==CKFE_ERROR_ADAPTER&&failure.value.code==4&&failure.value.operation&&
-      std::strcmp(failure.value.operation,"create_staging_file.fd_publication_unqualified")==0);
+      std::strcmp(failure.value.operation,"preflight.fd_publication_unqualified")==0);
     Error report_error;ckfe_job_preservation_report_v1 report{};
     ok(ckfe_job_get_preservation_report_v1(job,&report,sizeof(report),&report_error.value),report_error);
     assert(report.source_preserved_fields==0&&report.current_effective_uid_gid_applied==0&&
       report.provider_qualification!=CKFE_OBSERVATION_AVAILABLE);
-    events.finish(job,CKFE_JOB_RECOVERY_REQUIRED);
+    events.finish(job,CKFE_JOB_UNSUPPORTED);
     const auto journal_before=mac_capability_fixture::observe(fixture.journal);
+    assert(journal_before==journal_admission_before);
     for(unsigned attempt=0;attempt<3;++attempt){const auto cached=poll(job);assert(cached.state==terminal.state&&cached.processed_bytes==0);}
     assert(mac_capability_fixture::observe(fixture.journal)==journal_before);
     ckfe_job_destroy(job);
@@ -467,14 +473,14 @@ void explicit_replay_policy(Fixture& fixture) {
     ckfe_job_preservation_report_v1 report{};
     ok(ckfe_job_get_preservation_report_v1(job,&report,sizeof(report),&error.value),error);
 #ifdef __APPLE__
-    assert(terminal.state==CKFE_JOB_RECOVERY_REQUIRED);
+    assert(terminal.state==CKFE_JOB_UNSUPPORTED);
     Error failure;ckfe_job_snapshot current{};ok(ckfe_job_poll(job,&current,&failure.value),failure);
     assert(failure.value.domain==CKFE_ERROR_ADAPTER&&failure.value.code==4&&failure.value.operation&&
-      std::strcmp(failure.value.operation,"create_staging_file.fd_publication_unqualified")==0);
+      std::strcmp(failure.value.operation,"preflight.fd_publication_unqualified")==0);
     assert(report.source_preserved_fields==0&&report.current_effective_uid_gid_applied==0);
     assert(mac_capability_fixture::absent(fixture.destination_path+"/explicit-replay.bin"));
     const auto journal_before=mac_capability_fixture::observe(fixture.journal);
-    for(unsigned attempt=0;attempt<3;++attempt)assert(poll(job).state==CKFE_JOB_RECOVERY_REQUIRED);
+    for(unsigned attempt=0;attempt<3;++attempt)assert(poll(job).state==CKFE_JOB_UNSUPPORTED);
     assert(mac_capability_fixture::observe(fixture.journal)==journal_before);
     std::puts("Mac explicit original-owner/privilege opt-in does not qualify publication or achieved metadata");
 #else
@@ -508,12 +514,28 @@ void explicit_replay_policy(Fixture& fixture) {
 }
 void cancelled_copy(Fixture &fixture) {
     auto *job = fixture.start("cancelled.bin");
+#ifdef __APPLE__
+    const auto initial=poll(job).state;
+    assert(active(initial)||initial==CKFE_JOB_UNSUPPORTED);
+#else
     assert(active(poll(job).state));
+#endif
     ckfe_job_cancel(job);
     ckfe_job_cancel(job); // Repeated cancellation must remain safe.
     Events events;
     const auto terminal = wait(job, &events);
+#ifdef __APPLE__
+    // Cancellation cannot replace a terminal preflight refusal that won the race.
+    assert(terminal.state==CKFE_JOB_CANCELLED||terminal.state==CKFE_JOB_UNSUPPORTED);
+    assert(terminal.processed_bytes==0&&terminal.processed_items==0);
+    assert(mac_capability_fixture::absent(fixture.destination_path+"/cancelled.bin"));
+    if(terminal.state==CKFE_JOB_UNSUPPORTED){
+        Error failure;ckfe_job_snapshot snapshot{};ok(ckfe_job_poll(job,&snapshot,&failure.value),failure);
+        assert(failure.value.operation&&std::strcmp(failure.value.operation,"preflight.fd_publication_unqualified")==0);
+    }
+#else
     assert(terminal.state == CKFE_JOB_CANCELLED);
+#endif
     events.finish(job, terminal.state);
     ckfe_job_destroy(job);
     fixture.verify_source();
@@ -523,7 +545,12 @@ void destroy_running(Fixture &fixture) {
     for (unsigned iteration = 0; iteration != 4; ++iteration) {
         const auto name = "destroy-" + std::to_string(iteration) + ".bin";
         auto *job = fixture.start(name.c_str());
+#ifdef __APPLE__
+        const auto initial=poll(job).state;
+        assert(active(initial)||initial==CKFE_JOB_UNSUPPORTED);
+#else
         assert(active(poll(job).state));
+#endif
         ckfe_job_destroy(job);
     }
     fixture.verify_source();

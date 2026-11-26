@@ -1,6 +1,7 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "reviewed_tree_plan.hpp"
+#include "transfer_preflight.hpp"
 #include "sha256.hpp"
 #include "native_delete_recovery_evidence.hpp"
 #include "retained_target.hpp"
@@ -622,6 +623,7 @@ struct ReviewedTreePlanJob::Impl {
         std::vector<std::shared_ptr<const TreeEffectPermit>> chain;
     };
     std::map<std::string,NamespaceEffect> namespace_changes;
+    std::size_t preflight_cursor=0;
     bool execution_done()const noexcept{return current>=(order.empty()?items.size():order.size());}
     bool directory_mode()const noexcept{return request.comparison.directory_metadata_contract==ComparisonDirectoryMetadataContract::NativeOriginalPostorderV1||
         request.comparison.directory_metadata_contract==ComparisonDirectoryMetadataContract::NativeCurrentCallerPostorderV1;}
@@ -2016,6 +2018,20 @@ struct ReviewedTreePlanJob::Impl {
         if(result.worker_drained){const auto&e=result.finish_failure.present?result.finish_failure:result.failure;fail({e.state,{e.domain,e.code,e.operation.data()}},true);}
     }
     void execute_step(std::stop_token stop) {
+        // One selected row per advance, before ANY row may acquire an effect
+        // permit, create a directory/journal, retain a target or remove data.
+        if(preflight_cursor<items.size()) {
+            const auto& candidate=items[preflight_cursor++];
+            if(candidate.action==ReviewedTreeAction::Skip || candidate.action==ReviewedTreeAction::Report || removal(candidate.action) ||
+               (candidate.action==ReviewedTreeAction::MergeDirectory&&!directory_mode()))return;
+            const auto found=source.nodes.find(candidate.row.relative_path);
+            if(found==source.nodes.end()||!found->second.held){fail(error(AdapterError::PlanDecisionStale,"preflight.tree_source",ObservationState::Changed));return;}
+            auto ready=(candidate.action==ReviewedTreeAction::Copy || candidate.action==ReviewedTreeAction::Replace)?
+                preflight_copy_requirements(*found->second.held,capture_policy(request),request.copy_policy.allow_unhandled_metadata_loss,TransferPreflightOperation::Copy,stop):
+                preflight_preservation(*found->second.held,capture_policy(request),request.copy_policy.allow_unhandled_metadata_loss,stop).source_eligibility;
+            if(!ready.value()){fail(*ready.unavailable_detail());return;}
+            return;
+        }
         if (execution_done()) {
             // Even a plan containing only skips/reports must finish with a
             // fresh whole-tree check against the exact reviewed evidence.
@@ -2282,7 +2298,7 @@ Observation<bool> ReviewedTreePlanJob::begin_execution(const ReviewedTreeReceipt
     }
     auto names = impl_->qualify_new_names(receipt.state_->items);
     if (!names.value()) return names;
-    impl_->receipt = receipt.state_; impl_->items = receipt.state_->items;
+    impl_->receipt = receipt.state_; impl_->items = receipt.state_->items; impl_->preflight_cursor=0;
     impl_->execution_seal=std::make_shared<const TreeExecutionSeal>(TreeExecutionSeal{
         receipt.state_,impl_->request.source_root,impl_->request.destination_root,impl_->request.copy_policy,
         impl_->request.comparison,impl_->request.journal_id});

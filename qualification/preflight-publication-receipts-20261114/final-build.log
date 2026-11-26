@@ -1,0 +1,207 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/build
+[1/11] Building CXX object CMakeFiles/ck_core_fs_engine.dir/src/files/publication_receipt.cpp.o
+[2/11] Linking CXX static library libck_core_fs_engine.a
+[3/11] Linking CXX shared library libck-core-fs-lib.0.5.0.dylib
+[4/11] Linking CXX executable ck_fs_hardlink_source_capture_tests
+[5/11] Linking CXX executable ck_fs_preflight_lifetime_tests
+[6/11] Creating library symlink libck-core-fs-lib.0.5.dylib libck-core-fs-lib.dylib
+[7/11] Linking CXX executable ck_fs_regular_metadata_tests
+[8/11] Linking C executable ck_fs_preflight_c11
+[9/11] Linking CXX executable ck_fs_job_lifecycle_tests
+[10/11] Building CXX object CMakeFiles/ck_fs_publication_preflight_tests.dir/tests/publication_preflight_tests.cpp.o
+[11/11] Linking CXX executable ck_fs_publication_preflight_tests
+[0/1] Re-running CMake...
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/production
+[1/4] Building CXX object CMakeFiles/ck_core_fs_engine.dir/src/files/publication_receipt.cpp.o
+[2/4] Linking CXX static library libck_core_fs_engine.a
+[3/4] Linking CXX shared library libck-core-fs-lib.0.5.0.dylib
+[4/4] Creating library symlink libck-core-fs-lib.0.5.dylib libck-core-fs-lib.dylib
+-- Install configuration: "Release"
+-- Installing: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck_core_fs_engine.a
+-- Installing: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck_files_platform.a
+-- Installing: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck_core_fs_native.a
+-- Installing: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck-core-fs-lib.0.5.0.dylib
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck-core-fs-lib.0.5.dylib
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/libck-core-fs-lib.dylib
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_diagnostics.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_tree.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_retry.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_policy.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_actions.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_journal_root.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_file_engine.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_preflight.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_session.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck_fs_plan.h
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_metadata_verify.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/regular_metadata_preservation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_move_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/preservation_policy.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_delete_tree.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/indexed_pane_marks.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/metadata_capture_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/observation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/windows_directory_record.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/name_limits.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/sync_session.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/fscrypt_policy.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_execution_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/sync_baseline.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_plan_assembly.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/reviewed_tree_plan.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/windows_stream_records.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/integrity_info.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_batch_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_resolution.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/metadata_semantic_digest.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/conflict_rules.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/destination_conflict_projection.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/metadata_ownership_digest.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/preservation_capability_diff.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_entry_probe.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/index_storage_slot.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_journal_file.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/unicode_scalar.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_internal.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_cursor.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/data_channels.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_access.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_archive_write_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/destination_names_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/attributes.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/publication_receipt.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/inode_flags.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/comparison_plan.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_refresh_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_directory_replay_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_page.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/sync_session_reader_epoch.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_listing_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/object_inventory_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/windows_acl_semantics.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_windows_native_fsd.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/legacy_native_fixture_posix.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/linux_ordinary_metadata.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/linux_anonymous_staging.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_target_read_seed.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_windows_checked_metadata_io.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/action_final_drain_test_hooks.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_caller_ownership.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/linux_mount_root.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/legacy_native_fixture_windows.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_windows_journal_volume.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/prepared_journal_root_bridge.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_archive_file.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_sync_session_lease.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/journal_root_test_faults.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/legacy_native_fixture_observation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_windows_checked_close.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/private_journal_scope_native.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/held_directory_scan.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/posix_private_storage.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_target_read_budget.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_metadata_stream_target.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/prepared_journal_failure_latch.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_directory_reader.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_close_test_faults.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/platform/native_journal_directory_bridge.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/indexed_pane.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_regular_metadata_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_path.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_delete_recovery_evidence.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_home.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/prepared_journal_root.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_review.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/regular_execution_source.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_inventory_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/sha256.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/destination_directory_assessment.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_marks.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/private_journal_scope.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_ledger.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/file_metadata.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_listing.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/storage_info.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/windows_parent_record.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_sort_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_planning_coordinator.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_journal_id.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_filesystem.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/stream_copy_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_metadata_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_evidence_assembly.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_listing_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_journal.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/staging_namespace.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_copy_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/source_target_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/location_relation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/prepared_journal_directory.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/file_limits.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_recovery.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_observation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_directory_replay_verifier.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/opened_entry.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/retained_target.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/transfer_preflight.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/source_capability_projection.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_recovery_evidence.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/destination_batch_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_command.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/location_info.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_order.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/private_journal_membership.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_consent.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_main_content_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/action_jobs.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_metadata_apply.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_topology_projection.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_execution_source.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_store.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_index_file.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/data_layout.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/security.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/metadata_replay.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_directory_walk.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_filter.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/staging_file.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_page_budget.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/ancestor_walk_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_coordinator.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/indexed_pane_sources.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_observation.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/monotonic_clock.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_lookup.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_commit_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_name.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/verified_copy_retry.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/child_lookup.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_index_record.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_copy_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/frozen_inventory.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_trash.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/link_metadata.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/recursive_inventory_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/operation_evidence_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_acquire_job.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/name_mapping.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/held_child.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/fscrypt_key_status.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/windows_name.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/directory_name_rules.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_operation_recovery.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/pane_model.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/include/ck-core-fs/native_sync_hierarchy_binding.hpp
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/cmake/ck-core-fs/ck-core-fs-targets.cmake
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/cmake/ck-core-fs/ck-core-fs-targets-release.cmake
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/pkgconfig/ck-core-fs-lib.pc
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/cmake/ck-core-fs/ck-core-fs-config.cmake
+-- Up-to-date: /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/sdk/lib/cmake/ck-core-fs/ck-core-fs-config-version.cmake

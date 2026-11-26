@@ -1,0 +1,126 @@
+Internal ctest changing into directory: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+Test project /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+      Start   2: publication_preflight_contract
+ 1/49 Test   #2: publication_preflight_contract ................................   Passed    0.03 sec
+      Start   3: internal_test_hook_source_guard
+ 2/49 Test   #3: internal_test_hook_source_guard ...............................   Passed    5.21 sec
+      Start   6: preflight_nonjoining_lifetime
+ 3/49 Test   #6: preflight_nonjoining_lifetime .................................   Passed    0.02 sec
+      Start   7: preflight_c11_native
+ 4/49 Test   #7: preflight_c11_native ..........................................   Passed    0.42 sec
+      Start  17: native_legacy_batch_drain_cancel-before-start
+ 5/49 Test  #17: native_legacy_batch_drain_cancel-before-start .................   Passed    0.27 sec
+      Start  18: native_legacy_batch_drain_cancel-source-eio
+ 6/49 Test  #18: native_legacy_batch_drain_cancel-source-eio ...................   Passed    0.50 sec
+      Start  19: native_legacy_batch_drain_cancel-source-eio-oom
+ 7/49 Test  #19: native_legacy_batch_drain_cancel-source-eio-oom ...............   Passed    0.26 sec
+      Start  20: native_legacy_batch_drain_cancel-journal-eio-oom
+ 8/49 Test  #20: native_legacy_batch_drain_cancel-journal-eio-oom ..............   Passed    0.28 sec
+      Start  21: native_legacy_batch_drain_cancel-prior-root-oom
+ 9/49 Test  #21: native_legacy_batch_drain_cancel-prior-root-oom ...............   Passed    0.27 sec
+      Start  22: native_legacy_batch_drain_cancel-prior-root-source-eio-oom
+10/49 Test  #22: native_legacy_batch_drain_cancel-prior-root-source-eio-oom ....   Passed    0.25 sec
+      Start  23: native_legacy_batch_drain_started-cancel
+11/49 Test  #23: native_legacy_batch_drain_started-cancel ......................   Passed    0.30 sec
+      Start  24: native_legacy_batch_drain_started-cancel-source-eio-oom
+12/49 Test  #24: native_legacy_batch_drain_started-cancel-source-eio-oom .......   Passed    0.32 sec
+      Start  25: native_legacy_batch_drain_uncertain-first-source-eio
+13/49 Test  #25: native_legacy_batch_drain_uncertain-first-source-eio ..........   Passed    0.61 sec
+      Start  26: native_legacy_batch_drain_complete
+14/49 Test  #26: native_legacy_batch_drain_complete ............................   Passed    1.02 sec
+      Start  27: native_legacy_batch_drain_complete-attrs
+15/49 Test  #27: native_legacy_batch_drain_complete-attrs ......................   Passed    0.62 sec
+      Start  70: verified_copy_retry_drain_success
+16/49 Test  #70: verified_copy_retry_drain_success .............................   Passed    1.51 sec
+      Start  71: verified_copy_retry_drain_cancel
+17/49 Test  #71: verified_copy_retry_drain_cancel ..............................   Passed    0.73 sec
+      Start  72: verified_copy_retry_drain_source-eio
+18/49 Test  #72: verified_copy_retry_drain_source-eio ..........................   Passed    1.79 sec
+      Start  73: verified_copy_retry_drain_candidate-eio
+19/49 Test  #73: verified_copy_retry_drain_candidate-eio .......................   Passed    0.78 sec
+      Start  74: verified_copy_retry_drain_source-oom
+20/49 Test  #74: verified_copy_retry_drain_source-oom ..........................   Passed    0.74 sec
+      Start  75: verified_copy_retry_drain_candidate-oom
+21/49 Test  #75: verified_copy_retry_drain_candidate-oom .......................   Passed    0.93 sec
+      Start  76: verified_copy_retry_drain_base-oom
+22/49 Test  #76: verified_copy_retry_drain_base-oom ............................   Passed    0.75 sec
+      Start  77: verified_copy_retry_drain_journal-oom
+23/49 Test  #77: verified_copy_retry_drain_journal-oom .........................   Passed    0.73 sec
+      Start  78: verified_copy_retry_drain_cancel-source-oom
+24/49 Test  #78: verified_copy_retry_drain_cancel-source-oom ...................   Passed    0.32 sec
+      Start  79: verified_copy_retry_drain_cancel-candidate-oom
+25/49 Test  #79: verified_copy_retry_drain_cancel-candidate-oom ................   Passed    0.52 sec
+      Start  80: verified_copy_retry_drain_cancel-journal-oom
+26/49 Test  #80: verified_copy_retry_drain_cancel-journal-oom ..................   Passed    0.64 sec
+      Start  81: verified_copy_retry_drain_prior-source-oom
+27/49 Test  #81: verified_copy_retry_drain_prior-source-oom ....................   Passed    0.73 sec
+      Start  82: verified_copy_retry_drain_cpp-source-oom
+28/49 Test  #82: verified_copy_retry_drain_cpp-source-oom ......................   Passed    0.74 sec
+      Start  83: verified_copy_retry_drain_cpp-copy-source-oom
+29/49 Test  #83: verified_copy_retry_drain_cpp-copy-source-oom .................   Passed    1.38 sec
+      Start  84: verified_copy_retry_drain_cpp-finish
+30/49 Test  #84: verified_copy_retry_drain_cpp-finish ..........................   Passed    0.33 sec
+      Start  85: verified_copy_retry_drain_prior-second-journal-oom
+31/49 Test  #85: verified_copy_retry_drain_prior-second-journal-oom ............   Passed    0.32 sec
+      Start  86: verified_copy_retry_drain_pending-before-finish
+32/49 Test  #86: verified_copy_retry_drain_pending-before-finish ...............   Passed    0.52 sec
+      Start  87: verified_copy_retry_drain_pending-after-final-journal-check
+33/49 Test  #87: verified_copy_retry_drain_pending-after-final-journal-check ...   Passed    0.94 sec
+      Start  88: verified_copy_retry_drain_cpp-pending-finish
+34/49 Test  #88: verified_copy_retry_drain_cpp-pending-finish ..................   Passed    0.35 sec
+      Start  89: verified_copy_retry_drain_cpp-pending-destructor
+35/49 Test  #89: verified_copy_retry_drain_cpp-pending-destructor ..............   Passed    0.33 sec
+      Start  90: verified_copy_retry_drain_pending-before-finish-second
+36/49 Test  #90: verified_copy_retry_drain_pending-before-finish-second ........   Passed    0.52 sec
+      Start  91: verified_copy_retry_drain_pending-before-finish-second-oom
+37/49 Test  #91: verified_copy_retry_drain_pending-before-finish-second-oom ....   Passed    0.53 sec
+      Start 144: native_sync_resolution
+38/49 Test #144: native_sync_resolution ........................................   Passed   37.92 sec
+      Start 150: regular_metadata
+39/49 Test #150: regular_metadata ..............................................   Passed    0.68 sec
+      Start 151: job_lifecycle
+40/49 Test #151: job_lifecycle .................................................   Passed  131.15 sec
+      Start 166: reviewed_tree_plan
+41/49 Test #166: reviewed_tree_plan ............................................***Timeout 180.03 sec
+changed receipts variant=0
+changed receipts variant=1
+changed receipts variant=2
+changed receipts variant=3
+changed receipts variant=4
+changed receipts variant=5
+cross-tree collision expected=reviewed_tree.cross_tree_case_collision actual=reviewed_tree.cross_tree_case_collision state=6 domain=3 code=18
+
+      Start 167: sync_session
+42/49 Test #167: sync_session ..................................................   Passed   16.56 sec
+      Start 170: verified_copy_retry
+43/49 Test #170: verified_copy_retry ...........................................   Passed    5.88 sec
+      Start 175: reviewed_tree_compare
+44/49 Test #175: reviewed_tree_compare .........................................   Passed    1.07 sec
+      Start 177: reviewed_tree_changed_receipts
+45/49 Test #177: reviewed_tree_changed_receipts ................................   Passed   24.59 sec
+      Start 178: reviewed_tree_private_journal_scope
+46/49 Test #178: reviewed_tree_private_journal_scope ...........................   Passed    6.83 sec
+      Start 179: reviewed_tree_progressive_metadata
+47/49 Test #179: reviewed_tree_progressive_metadata ............................   Passed    7.00 sec
+      Start 180: reviewed_tree_loss_main
+48/49 Test #180: reviewed_tree_loss_main .......................................   Passed    2.32 sec
+      Start 181: reviewed_tree_cancel_writer_finish
+49/49 Test #181: reviewed_tree_cancel_writer_finish ............................   Passed    7.96 sec
+
+98% tests passed, 1 tests failed out of 49
+
+Label Time Summary:
+allocation-failure       =  16.15 sec*proc (22 tests)
+c-api                    =  16.15 sec*proc (22 tests)
+finalization             =  20.85 sec*proc (33 tests)
+internal-test-profile    =   5.21 sec*proc (1 test)
+linux                    =  20.85 sec*proc (33 tests)
+native                   =  20.85 sec*proc (33 tests)
+retry                    =  16.15 sec*proc (22 tests)
+source                   =   5.21 sec*proc (1 test)
+
+Total Test time (real) = 448.60 sec
+
+The following tests FAILED:
+	166 - reviewed_tree_plan (Timeout)
+Errors while running CTest

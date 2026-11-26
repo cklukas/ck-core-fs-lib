@@ -1,0 +1,1 @@
+FAIL line=38 errno=0: private_root.st_uid==getuid()&&(private_root.st_mode&077)==0

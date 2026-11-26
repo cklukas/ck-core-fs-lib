@@ -1,6 +1,7 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "native_operation_move_job.hpp"
+#include "transfer_preflight.hpp"
 #include "native_operation_copy_job.hpp"
 #include "native_operation_recovery_evidence.hpp"
 
@@ -431,6 +432,17 @@ Observation<NativeOperationMoveBatchJob::Pointer> create_native_operation_move_b
         return rejected<NativeOperationMoveBatchJob::Pointer>(AdapterError::UnqualifiedIdentity,
                                                     "native_operation_move_batch.destination");
 
+    // Rename retains the same object and is governed by its own native guard.
+    // Copy-based moves must pass all known blockers before any batch journal.
+    for(const auto& source:request.sources) {
+        if(!source||!source->parent_identity().value())return rejected<NativeOperationMoveBatchJob::Pointer>(AdapterError::PlanInvalid,"preflight.move_source");
+        if(same_volume(*source->parent_identity().value(),*destination_identity.value()))continue;
+        if(!request.allow_unhandled_metadata_loss)
+            return rejected<NativeOperationMoveBatchJob::Pointer>(AdapterError::ProviderReviewRequired,"native_operation_move.metadata_loss_consent",ObservationState::Unsupported);
+        MetadataReplayPolicy policy;policy.scope=RegularMetadataScope::OrdinaryCallerVisibleV1;policy.ownership=MetadataOwnership::CurrentCaller;
+        auto ready=preflight_copy_requirements(*source,policy,true,TransferPreflightOperation::CopyBasedMove);
+        if(!ready.value())return Observation<NativeOperationMoveBatchJob::Pointer>::unavailable(ready.state(),ready.unavailable_detail()->error);
+    }
     std::vector<NativeOperationMoveJob::Pointer> jobs;
     jobs.reserve(request.sources.size());
     for (std::size_t item = 0; item != request.sources.size(); ++item) {

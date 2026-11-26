@@ -1,0 +1,20 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.7s)
+-- Generating done (0.3s)
+-- Build files have been written to: /home/klukas/tmp/ckfs-preservation-20261114-6b28/build
+[1/17] Building CXX object CMakeFiles/ck_core_fs_engine.dir/src/files/transfer_preflight.cpp.o
+[2/17] Linking CXX static library libck_core_fs_engine.a
+[3/17] Linking CXX executable ck_fs_publication_preflight_tests
+[4/17] Building CXX object CMakeFiles/ck_fs_verified_copy_retry_drain_linux_tests.dir/tests/verified_copy_retry_drain_linux_tests.cpp.o
+[5/17] Linking CXX shared library libck-core-fs-lib.so.0.5.0
+[6/17] Creating library symlink libck-core-fs-lib.so.0.5 libck-core-fs-lib.so
+[7/17] Linking CXX executable ck_fs_preflight_lifetime_tests
+[8/17] Linking C executable ck_fs_preflight_c11
+[9/17] Linking CXX executable ck_fs_native_legacy_batch_drain_linux_tests
+[10/17] Linking CXX executable ck_fs_verified_copy_retry_drain_linux_tests
+[11/17] Linking CXX executable ck_fs_job_lifecycle_tests
+[12/17] Linking CXX executable ck_fs_regular_metadata_tests
+[13/17] Linking CXX executable ck_fs_native_sync_resolution_tests
+[14/17] Linking CXX executable ck_fs_verified_copy_retry_tests
+[15/17] Linking CXX executable ck_fs_reviewed_tree_plan_tests
+[16/17] Linking CXX executable ck_fs_sync_session_tests

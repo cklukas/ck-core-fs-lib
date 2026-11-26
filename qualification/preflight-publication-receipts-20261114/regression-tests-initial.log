@@ -1,0 +1,34 @@
+Test project /Volumes/S8T/tmp/ckfs-preflight-20261114-9c41/build
+    Start 29: hardlink_source_capture
+1/3 Test #29: hardlink_source_capture ..........   Passed    0.23 sec
+    Start 41: regular_metadata
+2/3 Test #41: regular_metadata .................   Passed    0.18 sec
+    Start 42: job_lifecycle
+3/3 Test #42: job_lifecycle ....................Subprocess aborted***Exception:   0.70 sec
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Unexpected job state=unsupported domain=3 code=4 operation=preflight.fd_publication_unqualified
+Assertion failed: (terminal.state == CKFE_JOB_CANCELLED), function cancelled_copy, file job_lifecycle_tests.cpp, line 516.
+job lifecycle fixture parent: /Volumes/PRO-BLADE/tmp/ckfs-preflight-20261114-9c41
+Mac copy overflow.bin exact publication refusal, zero progress/claims, stable events/journal and source PASS
+Mac copy concurrent.bin exact publication refusal, zero progress/claims, stable events/journal and source PASS
+Mac explicit original-owner/privilege opt-in does not qualify publication or achieved metadata
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   1.16 sec
+
+The following tests FAILED:
+	 42 - job_lifecycle (Subprocess aborted)
+Errors while running CTest

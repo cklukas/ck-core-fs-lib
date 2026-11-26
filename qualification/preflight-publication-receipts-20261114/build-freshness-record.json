@@ -1,0 +1,8 @@
+{
+  "start": 1794664161.4995508,
+  "end_observed": 1794664238.315787,
+  "last_output": 1794664182.4294147,
+  "reason": "Force rebuild changed source/header bytes whose preserved rsync mtime preceded intermediate object compilation; confirmed native copy/archive rebuilt",
+  "target": "Release tests",
+  "exit": 0
+}

@@ -1,0 +1,14 @@
+{
+  "start": 1794667210.657419,
+  "end": 1794667211.033689,
+  "elapsed": 0.37627124786376953,
+  "command": [
+    "ctest",
+    "--test-dir",
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/build",
+    "--output-on-failure",
+    "-R",
+    "^preflight_c11_native$"
+  ],
+  "exit": 0
+}

@@ -1,0 +1,10 @@
+{
+  "start": 1794667507.128035,
+  "end": 1794667507.2771788,
+  "elapsed": 0.14914369583129883,
+  "command": [
+    "/Volumes/S8T/tmp/ckfs-preservation-20261114-6b28/consumer-build/audit/darwin_c_api_audit",
+    "/Volumes/PRO-BLADE/tmp/ckfs-preservation-20261114-6b28/installed-audit"
+  ],
+  "exit": 1
+}
