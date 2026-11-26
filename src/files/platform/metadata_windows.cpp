@@ -826,10 +826,12 @@ public:
     }
     WindowsOpenedEntry(OwnedHandle handle, AdapterScope scope, bool layout_access = false,
                        bool content_access = false, bool content_write_access = false,
-                       std::unique_ptr<WindowsPublicationContext> publication = {}, bool rename_access = false, bool directory_metadata_target = false)
+                       std::unique_ptr<WindowsPublicationContext> publication = {}, bool rename_access = false,
+                       bool directory_metadata_target = false, bool move_access = false)
         : handle_(std::move(handle)), scope_(std::move(scope)), layout_access_(layout_access),
           content_access_(content_access), content_write_access_(content_write_access),
-          rename_access_(rename_access), publication_(std::move(publication)), directory_metadata_target_(directory_metadata_target) {}
+          rename_access_(rename_access), move_access_(move_access), publication_(std::move(publication)),
+          directory_metadata_target_(directory_metadata_target) {}
     Observation<ContentRead> read_content(ContentReadLimits limits = {}, std::uint64_t offset = 0,
                                           std::stop_token stop = {}) const override {
         using Result = Observation<ContentRead>;
@@ -1078,10 +1080,37 @@ public:
         using Result=Observation<bool>;
         const auto unsupported=[](const char* op){return Result::unavailable(ObservationState::Unsupported,
             {ErrorDomain::Adapter,static_cast<std::int64_t>(AdapterError::ProviderReviewRequired),op});};
-        // This proof is restricted to the main data stream of RenameSource.
-        // MoveSource still has no metadata freeze or source-retirement proof.
-        if (!rename_access_ || !content_access_) return unsupported("stable_content.rename_read_guard_required");
-        if (content_lease_) return content_lease_->check();
+        // Qualified for RenameSource (async handle + WindowsContentLease oplock) and
+        // MoveSource (synchronous FILE_SHARE_READ handle denying concurrent writers
+        // and deletes + live basic-metadata stability verification) when ContentRead
+        // is also held.
+        if ((!rename_access_ && !move_access_) || !content_access_) return unsupported("stable_content.rename_read_guard_required");
+        const auto check_move_metadata_stable = [this]() -> Result {
+            const auto now = inspect_basic();
+            if (!now.value()) {const auto& e=*now.unavailable_detail();return Result::unavailable(e.state,e.error);}
+            const auto& a = *move_source_initial_;
+            const auto& b = *now.value();
+            const auto same_obs = [](const auto& lhs, const auto& rhs) {
+                return lhs.value() && rhs.value() ? *lhs.value() == *rhs.value() : !lhs.value() && !rhs.value();
+            };
+            if (!a.identity.value() || !b.identity.value() ||
+                compare_identity(*a.identity.value(), *b.identity.value()) != IdentityComparison::Same ||
+                !b.link_count.value() || *b.link_count.value() != 1 ||
+                !same_obs(a.logical_size, b.logical_size) || !same_obs(a.modified, b.modified) ||
+                !same_obs(a.changed, b.changed) || !same_obs(a.windows_attributes, b.windows_attributes))
+                return Result::unavailable(ObservationState::Changed,
+                    {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged), "stable_content.source_changed"});
+            return Result::available(true);
+        };
+        if (content_lease_) {
+            const auto lease_ok = content_lease_->check();
+            if (!lease_ok.value() || !*lease_ok.value()) return lease_ok;
+            if (move_access_ && move_source_initial_) return check_move_metadata_stable();
+            return lease_ok;
+        }
+        if (move_access_ && !rename_access_ && move_source_initial_) {
+            return check_move_metadata_stable();
+        }
         const auto basic=inspect_basic();
         if (!basic.value()) {const auto& e=*basic.unavailable_detail();return Result::unavailable(e.state,e.error);}
         if (!basic.value()->kind.value() || *basic.value()->kind.value()!=ObjectKind::RegularFile ||
@@ -1107,10 +1136,18 @@ public:
         if (status!=0) return Result::unavailable(error_state(RtlNtStatusToDosError(status)),
             {ErrorDomain::NtStatus,static_cast<std::uint32_t>(status),"stable_content.device"});
         if (io.Information!=sizeof(device) || (device.characteristics&0x10U)) return unsupported("stable_content.remote_provider");
+        if (move_access_ && !rename_access_) {
+            // MoveSource already holds FILE_SHARE_READ (blocking concurrent writers
+            // and deletes at the kernel share-mode boundary); snapshot basic metadata
+            // so any subsequent metadata or link-count change fails closed.
+            move_source_initial_ = *basic.value();
+            return Result::available(true);
+        }
         auto lease=std::make_unique<WindowsContentLease>(handle_.get());
         const auto granted=lease->acquire();
         if (!granted.value() || !*granted.value()) return granted;
         content_lease_=std::move(lease);
+        if (move_access_) move_source_initial_ = *basic.value();
         return content_lease_->check();
     }
     Observation<bool> qualify_metadata_replay(const MetadataReplayPolicy& policy) const override {
@@ -2116,6 +2153,8 @@ private:
     bool content_access_ = false;
     bool content_write_access_ = false;
     bool rename_access_ = false;
+    bool move_access_ = false;
+    mutable std::optional<BasicMetadata> move_source_initial_;
     std::unique_ptr<WindowsPublicationContext> publication_;
     bool directory_metadata_target_=false;
     mutable std::unique_ptr<WindowsContentLease> content_lease_;
@@ -3518,7 +3557,7 @@ private:
         }
         using Result = Observation<std::unique_ptr<OpenedEntry>>;
         auto original = std::make_unique<WindowsOpenedEntry>(std::move(result).take_value(), scope_, requests_rename_source(access) && requests_layout(access),
-                                                             requests_content_read(access), false, nullptr, requests_rename_source(access));
+                                                             requests_content_read(access), false, nullptr, requests_rename_source(access), false, requests_move_source(access));
         if (!requests_layout(access)) return Result::available(std::move(original));
         const auto before = original->inspect_basic();
         if (!before.value()) { const auto& e = *before.unavailable_detail(); return Result::unavailable(e.state, e.error); }
@@ -3552,7 +3591,7 @@ private:
             requests_move_source(access) ? FILE_SHARE_READ : FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL,"legacy.metadata_windows.OpenFileById.4"));
         if (readable.get() == nullptr || readable.get() == INVALID_HANDLE_VALUE) return failure<std::unique_ptr<OpenedEntry>>(GetLastError(), "OpenFileById.layout");
         auto opened = std::make_unique<WindowsOpenedEntry>(std::move(readable), scope_, true,
-                                                           requests_content_read(access), false, nullptr, requests_rename_source(access));
+                                                           requests_content_read(access), false, nullptr, requests_rename_source(access), false, requests_move_source(access));
         const auto after = opened->inspect_basic();
         if (!after.value()) { const auto& e = *after.unavailable_detail(); return Result::unavailable(e.state, e.error); }
         const auto checked = detail::data_layout_metadata_unchanged(*before.value(), *after.value());

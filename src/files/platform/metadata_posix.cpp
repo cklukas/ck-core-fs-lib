@@ -657,10 +657,54 @@ class PosixOpenedEntry final : public OpenedEntry {
 public:
     PosixOpenedEntry(OwnedDescriptor descriptor, AdapterScope scope, bool layout_access = false,
                      bool content_access = false, bool content_write_access = false,
-                     std::unique_ptr<PosixPublicationContext> publication = {}, bool directory_metadata_target = false)
+                     std::unique_ptr<PosixPublicationContext> publication = {}, bool directory_metadata_target = false,
+                     bool move_source_access = false, std::optional<BasicMetadata> move_source_initial = std::nullopt,
+                     bool move_lease_acquired = false)
         : descriptor_(std::move(descriptor)), scope_(std::move(scope)), layout_access_(layout_access),
           content_access_(content_access), content_write_access_(content_write_access),
-          publication_(std::move(publication)), directory_metadata_target_(directory_metadata_target) {}
+          publication_(std::move(publication)), directory_metadata_target_(directory_metadata_target),
+          move_source_access_(move_source_access), move_source_initial_(std::move(move_source_initial)),
+          move_lease_acquired_(move_lease_acquired) {}
+    Observation<bool> qualify_stable_content() const override {
+        using Result = Observation<bool>;
+        if (!move_source_access_ || !content_access_ || !move_source_initial_)
+            return Result::unavailable(ObservationState::Unsupported,
+                adapter_error(AdapterError::ProviderReviewRequired, "stable_content.move_read_guard_required"));
+#if defined(__linux__) && defined(F_GETLEASE)
+        if (move_lease_acquired_) {
+            const int lease = fcntl(descriptor_.get(), F_GETLEASE);
+            if (lease < 0)
+                return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "stable_content.get_lease"});
+            if (lease != F_RDLCK)
+                return Result::unavailable(ObservationState::Changed,
+                    adapter_error(AdapterError::MetadataChanged, "stable_content.lease_broken"));
+        }
+#endif
+        const auto current = inspect_basic();
+        if (!current.value()) {
+            const auto& e = *current.unavailable_detail();
+            return Result::unavailable(e.state, e.error);
+        }
+        const auto& a = *move_source_initial_;
+        const auto& b = *current.value();
+        const auto same_obs = [](const auto& lhs, const auto& rhs) {
+            return lhs.value() && rhs.value() ? *lhs.value() == *rhs.value() : !lhs.value() && !rhs.value();
+        };
+        if (!a.identity.value() || !b.identity.value() ||
+            compare_identity(*a.identity.value(), *b.identity.value()) != IdentityComparison::Same ||
+            !b.kind.value() || *b.kind.value() != ObjectKind::RegularFile ||
+            !b.link_count.value() || *b.link_count.value() != 1 ||
+            !same_obs(a.logical_size, b.logical_size) ||
+            !same_obs(a.modified, b.modified) ||
+            !same_obs(a.changed, b.changed) ||
+            !same_obs(a.posix_permissions, b.posix_permissions) ||
+            !same_obs(a.posix_uid, b.posix_uid) ||
+            !same_obs(a.posix_gid, b.posix_gid)) {
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "stable_content.source_changed"));
+        }
+        return Result::available(true);
+    }
 #if defined(__linux__)
     Observation<std::shared_ptr<const NativeAnonymousTargetCapability>> issue_anonymous_target_capability() const {
         using R=Observation<std::shared_ptr<const NativeAnonymousTargetCapability>>;
@@ -2048,6 +2092,9 @@ private:
     bool content_write_access_ = false;
     std::unique_ptr<PosixPublicationContext> publication_;
     bool directory_metadata_target_=false;
+    bool move_source_access_ = false;
+    std::optional<BasicMetadata> move_source_initial_;
+    bool move_lease_acquired_ = false;
 #if defined(__linux__)
     bool inode_flags_access_ = false;
 #endif
@@ -2509,8 +2556,69 @@ public:
             NativeIdentifier::from_u64(static_cast<std::uint64_t>(actual.st_ino)), generation});
         return Result::available(std::make_unique<PosixDirectoryCursor>(std::move(opened), std::move(observed), scope_));
     }
-    // retire_child and discard_child use the base refusal. POSIX pathname
-    // unlink cannot bind disposition to an inspected object handle.
+    Observation<bool> retire_child(const NativeName& name, const ObjectIdentity& expected_identity) const override {
+        using Result = Observation<bool>;
+        const auto* spelling = name.posix_bytes();
+        if (!name.is_valid() || !spelling)
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::InvalidIdentifier, "retire_child.name"));
+        if (compare_identity(expected_identity, expected_identity) != IdentityComparison::Same)
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::UnqualifiedIdentity, "retire_child.identity"));
+        const int parent_fd = dirfd(directory_.get());
+        const auto parent_now = inspect_basic();
+        if (!parent_now.value()) {
+            const auto& e = *parent_now.unavailable_detail();
+            return Result::unavailable(e.state, e.error);
+        }
+        if (!identity().value() || !parent_now.value()->identity.value() ||
+            compare_identity(*identity().value(), *parent_now.value()->identity.value()) != IdentityComparison::Same)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "retire_child.parent_identity"));
+        const auto metadata = stat_metadata(parent_fd, spelling->c_str(), false, scope_);
+        if (!metadata.value()) {
+            const auto& e = *metadata.unavailable_detail();
+            return Result::unavailable(e.state, e.error);
+        }
+        if (!metadata.value()->identity.value() || !metadata.value()->kind.value())
+            return Result::unavailable(ObservationState::Unknown,
+                adapter_error(AdapterError::UnqualifiedIdentity, "retire_child.source_metadata"));
+        if (compare_identity(*metadata.value()->identity.value(), expected_identity) != IdentityComparison::Same)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "retire_child.identity"));
+        const auto kind = *metadata.value()->kind.value();
+        if (kind == ObjectKind::RegularFile) {
+            if (metadata.value()->link_count.value() && *metadata.value()->link_count.value() > 1)
+                return Result::unavailable(ObservationState::Unsupported,
+                    adapter_error(AdapterError::UnsupportedQuery, "retire_child.hard_link"));
+            if (unlinkat(parent_fd, spelling->c_str(), 0) != 0) {
+                const int code = errno;
+                return Result::unavailable(errno_state(code), {ErrorDomain::Posix, code, "retire_child.unlink"});
+            }
+        } else if (kind == ObjectKind::SymbolicLink) {
+            if (unlinkat(parent_fd, spelling->c_str(), 0) != 0) {
+                const int code = errno;
+                return Result::unavailable(errno_state(code), {ErrorDomain::Posix, code, "retire_child.unlink"});
+            }
+        } else if (kind == ObjectKind::Directory) {
+            if (unlinkat(parent_fd, spelling->c_str(), AT_REMOVEDIR) != 0) {
+                const int code = errno;
+                if (code == ENOTEMPTY || code == EEXIST)
+                    return Result::unavailable(ObservationState::Changed,
+                        adapter_error(AdapterError::PlanDecisionStale, "retire_child.nonempty_directory"));
+                return Result::unavailable(errno_state(code), {ErrorDomain::Posix, code, "retire_child.rmdir"});
+            }
+        } else {
+            return Result::unavailable(ObservationState::Unsupported,
+                adapter_error(AdapterError::NotApplicable, "retire_child.kind"));
+        }
+        if (fsync(parent_fd) != 0) {
+            const int code = errno;
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, code, "retire_child.directory_fsync"});
+        }
+        return Result::available(true);
+    }
     Observation<bool> trash_child(const NativeName& name, const ObjectIdentity& expected_identity) const override {
         using Result = Observation<bool>;
         const auto* spelling = name.posix_bytes();
@@ -3045,7 +3153,7 @@ public:
     Observation<std::unique_ptr<OpenedEntry>> open_child(const NativeName& name, EntryAccess access = EntryAccess::MetadataOnly) const override {
         if (!valid_entry_access(access)) return Observation<std::unique_ptr<OpenedEntry>>::unavailable(ObservationState::Failed,
             adapter_error(AdapterError::InvalidAccess, "open_child.access"));
-        if (requests_move_source(access) || requests_rename_source(access))
+        if (requests_rename_source(access))
             return Observation<std::unique_ptr<OpenedEntry>>::unavailable(ObservationState::Unsupported,
                 adapter_error(AdapterError::UnsupportedQuery, "open_child.move_source_exclusion"));
         using Result = Observation<std::unique_ptr<OpenedEntry>>;
@@ -3074,9 +3182,32 @@ public:
 #else
         const bool readable_requested = requests_layout(access) || requests_content_read(access);
 #endif
-        if (!readable_requested) return Result::available(std::move(original));
+        if (!readable_requested && !requests_move_source(access))
+            return Result::available(std::move(original));
         const auto before = original->inspect_basic();
         if (!before.value()) { const auto& e = *before.unavailable_detail(); return Result::unavailable(e.state, e.error); }
+        if (requests_move_source(access)) {
+            if (!before.value()->kind.value() || *before.value()->kind.value() != ObjectKind::RegularFile)
+                return Result::unavailable(ObservationState::Unsupported,
+                    adapter_error(AdapterError::NotApplicable, "open_child.move_source_kind"));
+            if (!before.value()->link_count.value() || *before.value()->link_count.value() != 1)
+                return Result::unavailable(ObservationState::Unsupported,
+                    adapter_error(AdapterError::UnsupportedQuery, "open_child.move_source_hard_link"));
+#if defined(__linux__) && defined(F_SETLEASE)
+            if (requests_content_read(access)) {
+                if (fcntl(original->descriptor_.get(), F_SETLEASE, F_RDLCK) == 0) {
+                    original->move_lease_acquired_ = true;
+                } else if (errno == EAGAIN) {
+                    return Result::unavailable(ObservationState::Denied,
+                        {ErrorDomain::Posix, EAGAIN, "open_child.move_source_writer_active"});
+                }
+            }
+#endif
+            original->move_source_access_ = true;
+            original->move_source_initial_ = *before.value();
+            if (!readable_requested)
+                return Result::available(std::move(original));
+        }
 #if defined(__linux__)
         constexpr auto model = StorageModel::LinuxStatx;
 #else

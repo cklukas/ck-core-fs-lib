@@ -10,6 +10,7 @@
 #include "native_operation_recovery_evidence.hpp"
 #include "opened_entry.hpp"
 #include "regular_metadata_preservation.hpp"
+#include "sha256.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -133,6 +134,7 @@ struct NativeOperationCopyJob::State final {
     std::optional<NativeDurableIdentity> published_identity;
     std::optional<SameObjectPublicationReceipt> publication_receipt;
     std::optional<BasicMetadata> finalized_metadata;
+    std::optional<BasicMetadata> source_initial_metadata;
     StagingNamespace staging_namespace = StagingNamespace::Named;
     bool source_exclusion = false;
 
@@ -324,6 +326,7 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
                 "native_operation_copy.move_stable_content",ObservationState::Unsupported);
         }
         state->source = std::move(opened).take_value();
+        state->source_initial_metadata = *metadata.value();
         state->source_exclusion = state->request.operation == FileOperation::Move;
         return Observation<bool>::available(true);
     };
@@ -515,17 +518,81 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
             return state->staging->finish_content_writes();
         };
         if (state->request.operation == FileOperation::Move) {
-            commit.verify_source_stability = [state](std::stop_token) {
-                if (!state->source_exclusion)
-                    return Observation<SourceStabilityGuarantee>::unavailable(ObservationState::Unsupported,
+            const auto metadata_unchanged = [](const BasicMetadata& a, const BasicMetadata& b) {
+                const auto eq = [](const auto& lhs, const auto& rhs) {
+                    return lhs.value() && rhs.value() ? *lhs.value() == *rhs.value() : !lhs.value() && !rhs.value();
+                };
+                return a.identity.value() && b.identity.value() &&
+                    same(*a.identity.value(), *b.identity.value()) &&
+                    b.kind.value() && *b.kind.value() == ObjectKind::RegularFile &&
+                    b.link_count.value() && *b.link_count.value() == 1 &&
+                    eq(a.logical_size, b.logical_size) && eq(a.modified, b.modified) &&
+                    eq(a.changed, b.changed) && eq(a.posix_permissions, b.posix_permissions) &&
+                    eq(a.posix_uid, b.posix_uid) && eq(a.posix_gid, b.posix_gid) &&
+                    eq(a.windows_attributes, b.windows_attributes);
+            };
+            commit.verify_source_stability = [state, metadata_unchanged](std::stop_token stop) {
+                using Result = Observation<SourceStabilityGuarantee>;
+                if (!state->source_exclusion || !state->source || !state->source_initial_metadata || !state->content_digest)
+                    return Result::unavailable(ObservationState::Unsupported,
                         {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::UnsupportedQuery),
                          "native_operation_copy.source_exclusion"});
                 const auto stable = state->source->qualify_stable_content();
-                if (!stable.value()) return Observation<SourceStabilityGuarantee>::unavailable(stable.state(),stable.unavailable_detail()->error);
-                if (!*stable.value()) return Observation<SourceStabilityGuarantee>::unavailable(ObservationState::Unsupported,
-                    {ErrorDomain::Adapter,static_cast<std::int64_t>(AdapterError::ProviderReviewRequired),
+                if (!stable.value()) return Result::unavailable(stable.state(), stable.unavailable_detail()->error);
+                if (!*stable.value()) return Result::unavailable(ObservationState::Unsupported,
+                    {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::ProviderReviewRequired),
                      "native_operation_copy.move_stable_content"});
-                return Observation<SourceStabilityGuarantee>::available(SourceStabilityGuarantee::EnforcedExclusion);
+                const auto before = state->source->inspect_basic();
+                if (!before.value()) return Result::unavailable(before.state(), before.unavailable_detail()->error);
+                if (!metadata_unchanged(*state->source_initial_metadata, *before.value()) ||
+                    !before.value()->logical_size.value())
+                    return Result::unavailable(ObservationState::Changed,
+                        {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged),
+                         "native_operation_copy.move_source_metadata_changed"});
+                // Re-hash the held source handle and prove content still matches the
+                // committed destination digest, bracketed by metadata stability checks.
+                Sha256 hash;
+                std::uint64_t offset = 0;
+                const std::uint64_t expected_size = *before.value()->logical_size.value();
+                ContentReadLimits read_limits;
+                read_limits.max_bytes = state->request.copy_limits.chunk_bytes;
+                for (;;) {
+                    if (stop.stop_requested())
+                        return Result::unavailable(ObservationState::Unknown,
+                            {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::InterruptedRead),
+                             "native_operation_copy.move_source_reverify_cancelled"});
+                    auto chunk = state->source->read_content(read_limits, offset, stop);
+                    if (!chunk.value()) return Result::unavailable(chunk.state(), chunk.unavailable_detail()->error);
+                    if (!chunk.value()->bytes.empty()) {
+                        hash.update(chunk.value()->bytes);
+                        offset += chunk.value()->bytes.size();
+                    }
+                    if (offset > expected_size)
+                        return Result::unavailable(ObservationState::Changed,
+                            {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged),
+                             "native_operation_copy.move_source_size_changed"});
+                    if (chunk.value()->complete) break;
+                    if (chunk.value()->bytes.empty())
+                        return Result::unavailable(ObservationState::Changed,
+                            {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged),
+                             "native_operation_copy.move_source_short_read"});
+                }
+                if (offset != expected_size || hash.digest() != *state->content_digest)
+                    return Result::unavailable(ObservationState::Changed,
+                        {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged),
+                         "native_operation_copy.move_source_content_changed"});
+                const auto after = state->source->inspect_basic();
+                if (!after.value()) return Result::unavailable(after.state(), after.unavailable_detail()->error);
+                if (!metadata_unchanged(*state->source_initial_metadata, *after.value()))
+                    return Result::unavailable(ObservationState::Changed,
+                        {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::MetadataChanged),
+                         "native_operation_copy.move_source_metadata_changed_after_hash"});
+                const auto stable_after = state->source->qualify_stable_content();
+                if (!stable_after.value()) return Result::unavailable(stable_after.state(), stable_after.unavailable_detail()->error);
+                if (!*stable_after.value()) return Result::unavailable(ObservationState::Unsupported,
+                    {ErrorDomain::Adapter, static_cast<std::int64_t>(AdapterError::ProviderReviewRequired),
+                     "native_operation_copy.move_stable_content_after"});
+                return Result::available(SourceStabilityGuarantee::EnforcedExclusion);
             };
             commit.retire_source = [state](std::stop_token) {
                 if (!state->source || !state->request.source_parent)
@@ -535,6 +602,14 @@ Observation<NativeOperationCopyJob::Pointer> NativeOperationCopyJob::create(
                 if (!stable.value()) return unavailable_bool(*stable.unavailable_detail());
                 if (!*stable.value()) return rejected<bool>(AdapterError::ProviderReviewRequired,
                     "native_operation_copy.move_stable_content",ObservationState::Unsupported);
+                // On Windows, close our own MoveSource handle (which holds FILE_SHARE_READ)
+                // only if retire_child needs DELETE access, or retire_child opens DELETE on
+                // POSIX while our fd stays open. On Windows, FILE_SHARE_READ blocks DELETE
+                // from another handle, so consume our read handle right before retire_child
+                // after the final stability check above has passed.
+#if defined(_WIN32)
+                state->consume_native_read_before_terminal();
+#endif
                 auto retired = state->request.source_parent->retire_child(
                     state->request.source_name, state->request.source_identity);
                 if (!retired.value())
