@@ -27,7 +27,6 @@ set(CK_CORE_FS_SOURCES
   src/files/ancestor_walk_job.cpp
   src/files/attributes.cpp
   src/files/publication_receipt.cpp
-  src/files/transfer_preflight.cpp
   src/files/transfer_reconciliation.cpp
   src/files/child_lookup.cpp
   src/files/data_channels.cpp
@@ -154,6 +153,7 @@ target_sources(ck_files_platform PRIVATE
   src/files/regular_metadata_preservation.cpp
   src/files/metadata_replay.cpp
   src/files/metadata_capture_job.cpp
+  src/files/transfer_preflight.cpp
   src/files/native_regular_metadata_job.cpp
   src/files/held_child_metadata.cpp
   src/files/sync_session_native.cpp

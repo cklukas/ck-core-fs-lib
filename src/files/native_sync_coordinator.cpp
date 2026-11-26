@@ -647,8 +647,13 @@ struct NativeSyncCoordinator::State {
         for(const auto& selected_copy:selected) {
             if(selected_copy.skip || (selected_copy.action!=SyncAction::CopyLeftToRight && selected_copy.action!=SyncAction::CopyRightToLeft))continue;
             const bool side=destination_right(selected_copy.action);
-            const auto& source=inventories[side?0:1].files.at(selected_copy.key);
-            require(preflight_copy_requirements(*source.held,request.metadata,false,TransferPreflightOperation::Copy,token));
+            if(const auto file=inventories[side?0:1].files.find(selected_copy.key); file!=inventories[side?0:1].files.end()) {
+                require(preflight_copy_requirements(*file->second.held,request.metadata,false,TransferPreflightOperation::Copy,token));
+            } else if(const auto dir=inventories[side?0:1].directories.find(selected_copy.key); dir!=inventories[side?0:1].directories.end()) {
+                require(preflight_directory_requirements(*dir->second.held,request.metadata,false,token));
+            } else {
+                fail("native_sync.preflight_source_missing",ObservationState::Changed,AdapterError::PlanDecisionStale);
+            }
         }
         if(stored_ledger_count>=request.ledger_limits.max_ledgers)fail("native_sync.ledger_capacity_review",ObservationState::Unknown,AdapterError::InventoryLimit);
         transaction=value(new_native_operation_journal_id());ledger_name=generated_name(".ck-sync-ledger-",*transaction,session->storage_root()->encoding());

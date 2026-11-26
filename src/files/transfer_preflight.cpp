@@ -150,6 +150,17 @@ PreservationPreflightReport preflight_preservation(const HeldChild& source,const
     return r;
 }
 
+Observation<bool> preflight_directory_requirements(const HeldChild& source,const MetadataReplayPolicy& policy,
+    bool allow_loss,std::stop_token stop) {
+    if(!policy.valid())return unavailable(ObservationState::Failed,"preflight.preservation_policy",AdapterError::PlanInvalid);
+    if(stop.stop_requested())return unavailable(ObservationState::Unknown,"preflight.cancelled",AdapterError::InterruptedRead);
+    auto eligibility=preflight_preservation(source,policy,allow_loss,stop).source_eligibility;
+    if(!eligibility.value() && eligibility.state()==ObservationState::Unknown &&
+       eligibility.unavailable_detail()->error.operation=="preflight.complete_security_coverage_requires_capture")
+        return Observation<bool>::available(true);
+    return eligibility;
+}
+
 Observation<bool> preflight_copy_requirements(const HeldChild& source,const MetadataReplayPolicy& policy,
     bool allow_loss,TransferPreflightOperation operation,std::stop_token stop) {
     if(!policy.valid() || (operation!=TransferPreflightOperation::Copy && operation!=TransferPreflightOperation::CopyBasedMove))
@@ -161,6 +172,6 @@ Observation<bool> preflight_copy_requirements(const HeldChild& source,const Meta
     if(operation==TransferPreflightOperation::CopyBasedMove)
         return unavailable(ObservationState::Unsupported,"preflight.source_exclusion_unqualified");
 #endif
-    return preflight_preservation(source,policy,allow_loss,stop).source_eligibility;
+    return preflight_directory_requirements(source,policy,allow_loss,stop);
 }
 } // namespace ck::files

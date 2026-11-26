@@ -40,4 +40,6 @@ PreservationPreflightReport preflight_preservation(const HeldChild&,const Metada
 Observation<bool> preflight_copy_requirements(const HeldChild&,const MetadataReplayPolicy&,
     bool allow_unhandled_metadata_loss=false,TransferPreflightOperation=TransferPreflightOperation::Copy,
     std::stop_token stop={});
+Observation<bool> preflight_directory_requirements(const HeldChild&,const MetadataReplayPolicy&,
+    bool allow_unhandled_metadata_loss=false,std::stop_token stop={});
 } // namespace ck::files

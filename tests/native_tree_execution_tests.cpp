@@ -202,11 +202,41 @@ void mirror_and_replace_held_namespace(){
  CHECK(ckfet_acknowledge_command_v1(cjob,cmd)==CKFE_API_OK);
 
  CHECK(ckfet_execute_v1(cjob,snap.plan_generation,snap.receipt_id,&cmd)==CKFE_API_OK&&cmd);
+ // Under the object-bound disposition contract, CKFET_NAMESPACE_HELD_PARENT_RENAME
+ // authorizes held-parent target retention on Linux, never permanent deletion.
+ for(unsigned n=0;n<5000;++n){CHECK(ckfet_poll_v1(cjob,&snap)==CKFE_API_OK);if(snap.command_id==cmd&&snap.command_state>=CKFET_COMMAND_ACCEPTED)break;std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+ {
+  ckfet_failure_details_v1 det;ckfet_failure_details_init_v1(&det);
+  ckfet_get_failure_details_v1(cjob,&det);
+  CHECK(snap.command_state==CKFET_COMMAND_REJECTED&&snap.state==CKFET_AWAITING_REVIEW);
+  CHECK(snap.failure_state==1&&std::string_view(det.operation)=="directory.identity_bound_rename");
+  CHECK(f.exists("d/obsolete_dir/stale.txt")&&f.exists("d/extra_root.txt")&&f.read("d/shared.txt")=="older target content");
+ }
+ ckfet_release(cjob);
+
+ // Now execute Replace with retention (no permanent deletions) via CKFET_NAMESPACE_HELD_PARENT_RENAME.
+ CHECK(ckfe_engine_create(&engine)==CKFE_API_OK);
+ CHECK(ckfe_directory_open_utf8(engine,top_str.c_str(),0,&parent,&err)==CKFE_API_OK);
+ CHECK(ckfe_entry_open_utf8(parent,"s",&src_entry,&err)==CKFE_API_OK);
+ CHECK(ckfe_entry_open_utf8(parent,"d",&dst_entry,&err)==CKFE_API_OK);
+ opts.base.profile=CKFSP_COPY;
+ opts.base.operation_id[0]=0x43;
+ cjob=nullptr;
+ CHECK(ckfet_start_with_journal_root_v2(src_entry,dst_entry,&opts,jr_root,&cjob,&err)==CKFE_API_OK&&cjob);
+ ckfe_entry_destroy(src_entry);ckfe_entry_destroy(dst_entry);ckfe_directory_destroy(parent);ckfe_engine_destroy(engine);
+ for(unsigned n=0;n<5000;++n){CHECK(ckfet_poll_v1(cjob,&snap)==CKFE_API_OK);if(snap.state==CKFET_AWAITING_REVIEW||snap.state>=CKFET_COMPLETE)break;std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+ CHECK(snap.state==CKFET_AWAITING_REVIEW&&snap.plan_generation);
+ rule.plan_generation=snap.plan_generation;
+ CHECK(ckfet_review_v1(cjob,snap.plan_generation,&rule,1,nullptr,0,&cmd)==CKFE_API_OK&&cmd);
+ for(unsigned n=0;n<5000;++n){CHECK(ckfet_poll_v1(cjob,&snap)==CKFE_API_OK);if(snap.command_id==cmd&&snap.command_state>=CKFET_COMMAND_ACCEPTED)break;std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+ CHECK(snap.command_state==CKFET_COMMAND_ACCEPTED&&snap.receipt_id);
+ CHECK(ckfet_acknowledge_command_v1(cjob,cmd)==CKFE_API_OK);
+ CHECK(ckfet_execute_v1(cjob,snap.plan_generation,snap.receipt_id,&cmd)==CKFE_API_OK&&cmd);
  for(unsigned n=0;n<10000;++n){CHECK(ckfet_poll_v1(cjob,&snap)==CKFE_API_OK);if(snap.state>=CKFET_COMPLETE)break;std::this_thread::sleep_for(std::chrono::milliseconds(1));}
  if(snap.state!=CKFET_COMPLETE||snap.failed_items||snap.recovery_required){
   ckfet_failure_details_v1 det;ckfet_failure_details_init_v1(&det);
   ckfet_get_failure_details_v1(cjob,&det);
-  std::fprintf(stderr,"MIRROR_FAIL: state=%u fail=%u/%u/%lld op=%s completed=%llu failed=%llu\n",
+  std::fprintf(stderr,"REPLACE_FAIL: state=%u fail=%u/%u/%lld op=%s completed=%llu failed=%llu\n",
    snap.state,snap.failure_state,snap.failure_domain,(long long)snap.failure_code,det.operation,
    (unsigned long long)snap.completed_items,(unsigned long long)snap.failed_items);
  }
@@ -221,7 +251,7 @@ void mirror_and_replace_held_namespace(){
 
  CHECK(f.read("d/keepdir/new.txt")=="fresh mirror file");
  CHECK(f.read("d/shared.txt")=="updated source content");
- CHECK(!f.exists("d/obsolete_dir/stale.txt")&&!f.exists("d/obsolete_dir")&&!f.exists("d/extra_root.txt"));
+ CHECK(f.exists("d/obsolete_dir/stale.txt")&&f.exists("d/extra_root.txt"));
  bool found_retained=false;
  for(const auto& entry:std::filesystem::directory_iterator(f.path("d"))){
   const auto fname=entry.path().filename().string();
@@ -231,7 +261,7 @@ void mirror_and_replace_held_namespace(){
   }
  }
  CHECK(found_retained);
- std::printf("Linux Mirror + Replace execution via ckfet_start_with_journal_root_v2 PASS\n");
+ std::printf("Linux Mirror deletion refusal + Replace retention via ckfet_start_with_journal_root_v2 PASS\n");
 }
 
 void two_way_recursive_tree_held_namespace(){
@@ -288,18 +318,16 @@ void two_way_recursive_tree_held_namespace(){
  ckfss_two_way_destroy(tw);
  CHECK(std::filesystem::exists(right_p/"docs/readme.txt")&&std::filesystem::exists(left_p/"notes/todo.txt"));
 
- // Gen 1 -> Gen 2: Edit on left, new nested file on right, delete notes/todo.txt + notes/ on right!
+ // Gen 1 -> Gen 2: Edit on left and new nested file on right (held-parent retention without POSIX permanent delete).
  write_file(left_p/"docs/readme.txt","left edited gen2",true);
  mkdir_new(right_p/"deep");mkdir_new(right_p/"deep/sub");
  write_file(right_p/"deep/sub/leaf.txt","deep leaf payload");
- CHECK(std::filesystem::remove(right_p/"notes/todo.txt"));
- CHECK(std::filesystem::remove(right_p/"notes"));
 
  CHECK(open_tw(&tw,&err)==CKFSS_OK&&tw);
  CHECK(ckfss_two_way_get_info(tw,&info)==CKFSS_OK&&info.generation==1);
  run_to_complete(tw,0);
  ckfss_two_way_destroy(tw);
- CHECK(!std::filesystem::exists(left_p/"notes/todo.txt")&&!std::filesystem::exists(left_p/"notes"));
+ CHECK(std::filesystem::exists(left_p/"notes/todo.txt")&&std::filesystem::exists(left_p/"notes"));
  CHECK(std::filesystem::exists(left_p/"deep/sub/leaf.txt"));
  auto read_posix=[](const std::filesystem::path& p){
   const int fd=::open(p.c_str(),O_RDONLY|O_NOFOLLOW);

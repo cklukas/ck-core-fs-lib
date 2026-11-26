@@ -1109,7 +1109,7 @@ struct ReviewedTreePlanJob::Impl {
         if (items[index()].action == ReviewedTreeAction::Replace && !replacement_prepared) {
             const auto old = target.nodes.find(n.entry.relative_path);
             if (old == target.nodes.end()) return invalid<bool>("reviewed_tree.replacement_target");
-            return target_guard(old->second);
+            return target_guard(old->second, true, request.allow_held_posix_namespace);
         }
         if (items[index()].name_side == ReviewedTreeNameSide::Incoming && items[index()].row.destination_index) {
             const auto old = target.nodes.find(n.entry.relative_path);
@@ -1406,7 +1406,8 @@ struct ReviewedTreePlanJob::Impl {
                 fail(error(AdapterError::PlanInvalid, "reviewed_tree.retained_receipt_name")); return;
             }
             RetainedTargetRequest retention{old.held, *items[index()].retained_name, old.entry.digest->bytes,
-                *request.journal_root, *retention_id, address_for(old), [this, &old] { return target_guard(old); }, request.digest_chunk_bytes};
+                *request.journal_root, *retention_id, address_for(old),
+                [this, &old] { return target_guard(old, true, request.allow_held_posix_namespace); }, request.digest_chunk_bytes};
             retention.open_journal=request.open_journal;
             retention.prepared_journal_root=request.prepared_journal_root;
             retention.allow_held_posix_namespace=request.allow_held_posix_namespace;
@@ -1710,7 +1711,8 @@ struct ReviewedTreePlanJob::Impl {
         last_assessment = std::move(resolved);
         return *last_assessment;
     }
-    Observation<bool> target_guard(const Node& n, bool require_native_rename = true) const {
+    Observation<bool> target_guard(const Node& n, bool require_native_rename = true,
+                                   bool allow_held_posix_retention = false) const {
         auto private_scope=private_scope_guard();if(!private_scope.value())return private_scope;
         if (!roots_current_const()) return unavailable<bool>(error(AdapterError::PlanDecisionStale, "reviewed_tree.deletion_root_changed", ObservationState::Changed));
         auto parent = parent_for(n, false);
@@ -1720,7 +1722,9 @@ struct ReviewedTreePlanJob::Impl {
         if (!unchanged(n.metadata, (*now.value())->metadata()))
             return unavailable<bool>(error(AdapterError::PlanDecisionStale, "reviewed_tree.deletion_changed", ObservationState::Changed));
         if (!require_native_rename) return Observation<bool>::available(true);
-        auto capability = (*parent.value())->qualify_identity_bound_rename();
+        auto capability = allow_held_posix_retention
+            ? qualify_namespace(**parent.value(), true)
+            : (*parent.value())->qualify_identity_bound_rename();
         if (!capability.value()) return capability;
         if (!*capability.value()) return unavailable<bool>(error(AdapterError::UnsupportedQuery, "reviewed_tree.deletion_provider", ObservationState::Unsupported));
         return Observation<bool>::available(true);
@@ -2028,7 +2032,7 @@ struct ReviewedTreePlanJob::Impl {
             if(found==source.nodes.end()||!found->second.held){fail(error(AdapterError::PlanDecisionStale,"preflight.tree_source",ObservationState::Changed));return;}
             auto ready=(candidate.action==ReviewedTreeAction::Copy || candidate.action==ReviewedTreeAction::Replace)?
                 preflight_copy_requirements(*found->second.held,capture_policy(request),request.copy_policy.allow_unhandled_metadata_loss,TransferPreflightOperation::Copy,stop):
-                preflight_preservation(*found->second.held,capture_policy(request),request.copy_policy.allow_unhandled_metadata_loss,stop).source_eligibility;
+                preflight_directory_requirements(*found->second.held,capture_policy(request),request.copy_policy.allow_unhandled_metadata_loss,stop);
             if(!ready.value()){fail(*ready.unavailable_detail());return;}
             return;
         }

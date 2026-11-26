@@ -77,9 +77,8 @@ Lineage read_retry_provenance(Wire bytes, TransferJournalInspection& inspection)
     copy_bytes(bytes, 20, provenance.parent_journal_digest);
     provenance.parent_item = integer(bytes.subspan(52, 8));
     copy_bytes(bytes, 60, provenance.reviewed_content_digest);
-    provenance.candidate_prefix_bytes = integer(bytes.subspan(92 - 8, 8));
     // The v1 common fields end after the reviewed digest.
-    if (version == 1) provenance.candidate_prefix_bytes = 0;
+    provenance.candidate_prefix_bytes = 0;
     if (version == 2) {
         provenance.candidate_prefix_bytes = integer(bytes.subspan(92, 8));
         const auto scheme = integer(bytes.subspan(100, 4));
