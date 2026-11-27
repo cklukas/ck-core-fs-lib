@@ -241,7 +241,6 @@ void native_tests() {
     if (native_qualified) std::cout << "scope-1 native ordinary preservation and source-mutation checks passed\n";
     else std::cout << "scope-1 preserving gate NOT PASSED; mutation/ownership cases requiring native success not run\n";
  }
-#endif // native success fixture on other POSIX providers
 void later_batch_blocker() {
     Fixture fixture;fixture.source();
     const int fd=open(fixture.path("later").c_str(),O_RDWR|O_CREAT|O_EXCL|O_CLOEXEC,0640);
@@ -263,6 +262,7 @@ void later_batch_blocker() {
     unsigned entries=0;for(const auto& entry:std::filesystem::directory_iterator(fixture.root)){(void)entry;++entries;}
     require(entries==2,"batch created private artifacts");
 }
+#endif // native success fixture on other POSIX providers
 }
 int main() {
     try {

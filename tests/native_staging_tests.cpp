@@ -216,6 +216,54 @@ void darwin_staged_publication(const std::shared_ptr<const DirectoryCursor>& dir
     assert(take(ordinary->finish_content_writes()));
     assert(missing(*directory, "darwin-ordinary-pub"));
 
+    // 3b. Dangling symlink at destination is preserved (EEXIST -> Changed), target is never created.
+    {
+        assert(take(directory->create_symbolic_link(std::string("dangling-target-nonexistent"), name("darwin-dangling"))));
+        auto stage_sym = take(directory->create_staging_file(name(".darwin-stage-sym")));
+        write(*stage_sym.entry, "must-not-follow-symlink");
+        const auto stage_sym_id = *take(stage_sym.entry->inspect_basic()).identity.value();
+        const auto sym_refused = stage_sym.entry->publish_noreplace(*directory, name("darwin-dangling"));
+        assert(!sym_refused.value() && sym_refused.state() == ObservationState::Changed);
+        assert(missing(*directory, "dangling-target-nonexistent"));
+        const auto link_entry = take(directory->open_child(name("darwin-dangling"), EntryAccess::MetadataOnly));
+        const auto link_meta = take(link_entry->inspect_basic());
+        assert(link_meta.kind.value() && *link_meta.kind.value() == ObjectKind::SymbolicLink);
+        assert(take(directory->discard_child(name(".darwin-stage-sym"), stage_sym_id)));
+        assert(take(stage_sym.entry->finish_content_writes()));
+    }
+
+    // 3c. Cross-directory same-volume staged publication (exercises distinct stage_dir/dst_dir fsync path).
+    {
+        auto sub_dir = std::shared_ptr<const DirectoryCursor>(take(directory->create_child_directory(name("darwin-sub-dst"))));
+        auto stage_sub = take(directory->create_staging_file(name(".darwin-stage-sub")));
+        write(*stage_sub.entry, "cross-dir-same-vol");
+        const auto before_sub = take(stage_sub.entry->inspect_basic());
+        auto receipt_sub = take(publish_same_object_noreplace(*stage_sub.entry, *sub_dir, name("published-in-sub")));
+        assert(compare_identity(receipt_sub.object(), *before_sub.identity.value()) == IdentityComparison::Same);
+        assert(take(stage_sub.entry->finish_content_writes()));
+        assert(read(*sub_dir, "published-in-sub") == "cross-dir-same-vol");
+        assert(missing(*directory, ".darwin-stage-sub"));
+    }
+
+    // 3d. Stage file substituted or unlinked before publish_noreplace fails closed with Changed.
+    {
+        auto stage_replaced = take(directory->create_staging_file(name(".darwin-stage-replaced")));
+        write(*stage_replaced.entry, "original-stage");
+        const std::string stage_path = *take(root.child_address(name(".darwin-stage-replaced"))).posix_bytes();
+        assert(::unlink(stage_path.c_str()) == 0);
+        const auto unlinked_pub = stage_replaced.entry->publish_noreplace(*directory, name("never-published-1"));
+        assert(!unlinked_pub.value() && unlinked_pub.state() == ObservationState::Changed);
+        assert(missing(*directory, "never-published-1"));
+        // Recreate a different inode at the same staging name -> must also refuse with Changed.
+        const int imposter = ::open(stage_path.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+        assert(imposter >= 0 && ::write(imposter, "imposter", 8) == 8 && ::close(imposter) == 0);
+        const auto replaced_pub = stage_replaced.entry->publish_noreplace(*directory, name("never-published-2"));
+        assert(!replaced_pub.value() && replaced_pub.state() == ObservationState::Changed);
+        assert(missing(*directory, "never-published-2"));
+        assert(::unlink(stage_path.c_str()) == 0);
+        assert(take(stage_replaced.entry->finish_content_writes()));
+    }
+
     // 4. NativeArchiveWriteJob sparse APFS archive creation + readback + occupied refusal.
     assert(NativeArchiveWriteJob::platform_supports_publication());
     const std::string dest_dir_path = *take(root.child_address(name("archive-dest"))).posix_bytes();
@@ -292,6 +340,26 @@ void darwin_staged_publication(const std::shared_ptr<const DirectoryCursor>& dir
         assert(!linked.value() && linked.state() == ObservationState::Changed);
         const auto reopened_hl = directory->open_child(name("b04-hl"), EntryAccess::MoveSource | EntryAccess::ContentRead);
         assert(!reopened_hl.value() && reopened_hl.state() == ObservationState::Unsupported);
+
+        // Mode change (chmod) and concurrent unlink -> qualify_stable_content fails closed with Changed.
+        auto mode_create = take(directory->create_child_file(name("b04-mode")));
+        write(*mode_create, "mode-move-source");
+        assert(take(mode_create->finish_content_writes()));
+        auto mode_entry = take(directory->open_child(name("b04-mode"), EntryAccess::MoveSource | EntryAccess::ContentRead));
+        assert(take(mode_entry->qualify_stable_content()));
+        const std::string mode_path = *take(root.child_address(name("b04-mode"))).posix_bytes();
+        assert(::chmod(mode_path.c_str(), 0640) == 0);
+        const auto after_chmod = mode_entry->qualify_stable_content();
+        assert(!after_chmod.value() && after_chmod.state() == ObservationState::Changed);
+        auto unlinked_create = take(directory->create_child_file(name("b04-unlinked")));
+        write(*unlinked_create, "unlinked-move-source");
+        assert(take(unlinked_create->finish_content_writes()));
+        auto unlinked_entry = take(directory->open_child(name("b04-unlinked"), EntryAccess::MoveSource | EntryAccess::ContentRead));
+        assert(take(unlinked_entry->qualify_stable_content()));
+        const std::string unlinked_path = *take(root.child_address(name("b04-unlinked"))).posix_bytes();
+        assert(::unlink(unlinked_path.c_str()) == 0);
+        const auto after_unlink = unlinked_entry->qualify_stable_content();
+        assert(!after_unlink.value() && after_unlink.state() == ObservationState::Changed);
     }
 }
 #endif
