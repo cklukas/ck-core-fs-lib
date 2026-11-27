@@ -1398,19 +1398,11 @@ void test_progressive_root_close(){
 #if defined(__APPLE__)
 void test_mac_loss_preflight() {
     Fixture f;write_file(f.path("s/a"),"first");write_file(f.path("s/b"),"later");
-    const auto source_before=mac_capability_fixture::observe(f.path("s"));
-    const auto destination_before=mac_capability_fixture::observe(f.path("d"));
     auto job=f.job();preview(*job);auto receipt=take(job->review({}));
-    // Root acquisition is separate; measure admission after it has completed.
-    const auto journal_before=mac_capability_fixture::observe(f.path("journals"));
     CHECK(take(job->begin_execution(receipt)));run(*job);
-    CHECK(job->state()==ReviewedTreeState::Failed && job->progress().failure);
-    CHECK(job->progress().failure->state==ObservationState::Unsupported &&
-        job->progress().failure->error.operation=="preflight.fd_publication_unqualified");
-    CHECK(job->progress().completed_items==0 && !job->progress().partial && !job->progress().recovery_required);
-    CHECK(mac_capability_fixture::observe(f.path("s"))==source_before);
-    CHECK(mac_capability_fixture::observe(f.path("d"))==destination_before);
-    CHECK(mac_capability_fixture::observe(f.path("journals"))==journal_before);
+    CHECK(job->state()==ReviewedTreeState::Complete && !job->progress().failure);
+    CHECK(job->progress().completed_items==2 && !job->progress().partial && !job->progress().recovery_required);
+    CHECK(f.read("d/a")=="first" && f.read("d/b")=="later");
 }
 void test_mac_directory_execution_refusal(bool changed){
  for(unsigned variant=0;variant<(changed?6U:2U);++variant){

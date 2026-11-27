@@ -1195,17 +1195,9 @@ void baseline_native(){Fixture f;f.write("left/equal","native");f.write("right/e
     auto changed=f.request();changed.application_policy[0]=std::byte(99);auto no=NativeSyncCoordinator::open(std::move(changed));SYNC_COORD_CHECK(!no.value());SYNC_COORD_CHECK(no.unavailable_detail()->error.operation=="native_sync.history_changed");
 }
 void mixed_native(){Fixture f;f.write("left/left-only","left");f.write("right/right-only","right");auto c=take(NativeSyncCoordinator::open(f.request()));SYNC_COORD_CHECK(c->rows().size()==2);SYNC_COORD_CHECK(c->rows()[0].proposal==SyncAction::CopyLeftToRight);SYNC_COORD_CHECK(c->rows()[1].proposal==SyncAction::CopyRightToLeft);SYNC_COORD_CHECK(c->approve(proposals(*c),true).value());drain(*c);
-#ifdef __APPLE__
-    SYNC_COORD_CHECK(c->result().state==NativeSyncCoordinatorState::NeedsReview);SYNC_COORD_CHECK(c->result().failure);SYNC_COORD_CHECK(c->result().failure->state==ObservationState::Unsupported);SYNC_COORD_CHECK(c->result().failure->error.operation=="preflight.fd_publication_unqualified");SYNC_COORD_CHECK(c->result().generation==0);
-#else
     SYNC_COORD_CHECK(c->result().state==NativeSyncCoordinatorState::Complete);SYNC_COORD_CHECK(c->result().generation==1);SYNC_COORD_CHECK(c->result().completed_operations==2);
-#endif
     c.reset();
-#ifdef __APPLE__
-    auto reopened=take(NativeSyncCoordinator::open(f.request()));SYNC_COORD_CHECK(reopened->result().generation==0);SYNC_COORD_CHECK(reopened->rows().size()==2);SYNC_COORD_CHECK(reopened->rows()[0].proposal==SyncAction::CopyLeftToRight);SYNC_COORD_CHECK(reopened->rows()[1].proposal==SyncAction::CopyRightToLeft);
-#else
     auto reopened=take(NativeSyncCoordinator::open(f.request()));SYNC_COORD_CHECK(reopened->rows().size()==2);for(const auto& row:reopened->rows())SYNC_COORD_CHECK(row.proposal==SyncAction::Unchanged);
-#endif
 }
 void recovery_native() {
     for(auto failure:{NativeSyncCoordinatorEvent::BeforeLedgerClose,NativeSyncCoordinatorEvent::BeforeBaselineCommit,NativeSyncCoordinatorEvent::AfterBaselineCommit}) {

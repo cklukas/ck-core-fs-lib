@@ -646,11 +646,15 @@ int rename_noreplace(int source_parent, const char* source, int destination_pare
 }
 
 struct PosixPublicationContext final {
-    PosixPublicationContext(OwnedDescriptor retained_parent, NativeName retained_name, bool anonymous_staging = false)
-        : parent(std::move(retained_parent)), name(std::move(retained_name)), anonymous(anonymous_staging) {}
+    PosixPublicationContext(OwnedDescriptor retained_parent, NativeName retained_name, bool anonymous_staging = false,
+                            bool staged_darwin_publication = false)
+        : parent(std::move(retained_parent)), name(std::move(retained_name)), anonymous(anonymous_staging),
+          staged_publication(staged_darwin_publication) {}
     OwnedDescriptor parent;
     NativeName name; // recovery hint only when anonymous; never resolved as a source
     bool anonymous = false;
+    bool staged_publication = false;
+    bool published = false;
 };
 
 class PosixOpenedEntry final : public OpenedEntry {
@@ -1021,7 +1025,25 @@ public:
             return R::unavailable(ObservationState::Changed,adapter_error(AdapterError::MetadataChanged,"archive.creator_shape"));
         if(size>static_cast<std::uint64_t>(std::numeric_limits<off_t>::max()))
             return R::unavailable(ObservationState::Unsupported,adapter_error(AdapterError::InvalidLimit,"archive.size"));
-#if !defined(__linux__)
+#if defined(__APPLE__)
+        if (sparse) {
+            struct attrlist alist{};
+            alist.bitmapcount = ATTR_BIT_MAP_COUNT;
+            alist.volattr = ATTR_VOL_INFO | ATTR_VOL_CAPABILITIES;
+            struct {
+                std::uint32_t length;
+                vol_capabilities_attr_t capabilities;
+            } caps{};
+            if (fgetattrlist(descriptor_.get(), &alist, &caps, sizeof(caps), 0) != 0)
+                return R::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "archive.sparse_capabilities"});
+            const bool sparse_supported =
+                (caps.capabilities.valid[VOL_CAPABILITIES_FORMAT] & VOL_CAP_FMT_SPARSE_FILES) != 0 &&
+                (caps.capabilities.capabilities[VOL_CAPABILITIES_FORMAT] & VOL_CAP_FMT_SPARSE_FILES) != 0;
+            if (!sparse_supported)
+                return R::unavailable(ObservationState::Unsupported,
+                    adapter_error(AdapterError::ProviderReviewRequired, "archive.sparse_provider"));
+        }
+#elif !defined(__linux__)
         if(sparse)return R::unavailable(ObservationState::Unsupported,adapter_error(AdapterError::ProviderReviewRequired,"archive.sparse_provider"));
 #else
         (void)sparse; // extending a fresh inode does not allocate its holes.
@@ -1031,6 +1053,29 @@ public:
         layout_access_=true;
         return R::available(true);
     }
+#if defined(__APPLE__)
+    void punch_archive_hole(std::uint64_t offset, std::uint64_t length) noexcept {
+        if (!content_write_access_ || finish_started_ || !publication_ || directory_metadata_target_ || length == 0)
+            return;
+        struct stat info{};
+        if (::ck::files::detail::legacy_fstat(descriptor_.get(), &info, "legacy.metadata_posix.fstat.archive_punch") != 0)
+            return;
+        const std::uint64_t block = info.st_blksize > 0 ? static_cast<std::uint64_t>(info.st_blksize) : 4096U;
+        const std::uint64_t rem = offset % block;
+        const std::uint64_t aligned_start = rem == 0 ? offset : offset + (block - rem);
+        if (aligned_start < offset || aligned_start >= offset + length)
+            return;
+        const std::uint64_t aligned_end = ((offset + length) / block) * block;
+        if (aligned_end <= aligned_start)
+            return;
+        fpunchhole_t hole{};
+        hole.fp_flags = 0;
+        hole.reserved = 0;
+        hole.fp_offset = static_cast<off_t>(aligned_start);
+        hole.fp_length = static_cast<off_t>(aligned_end - aligned_start);
+        (void)fcntl(descriptor_.get(), F_PUNCHHOLE, &hole);
+    }
+#endif
     std::optional<MetadataCaptureCleanupError> finish_archive() noexcept {
         if(finish_started_)return std::nullopt;
         finish_started_=true;content_write_access_=false;content_access_=false;layout_access_=false;
@@ -2359,6 +2404,38 @@ public:
 #endif
     }
     Observation<std::unique_ptr<OpenedEntry>> open_parent_directory() const override { return open_posix_parent(dirfd(directory_.get()), scope_); }
+#if defined(__APPLE__)
+    static Observation<bool> qualify_darwin_staged_publication(int dir_fd) {
+        using Result = Observation<bool>;
+        struct statfs filesystem{};
+        if (fstatfs(dir_fd, &filesystem) != 0)
+            return Result::unavailable(errno_state(errno),
+                {ErrorDomain::Posix, errno, "staging.darwin_statfs"});
+        if ((filesystem.f_flags & MNT_LOCAL) == 0)
+            return Result::unavailable(ObservationState::Unsupported,
+                adapter_error(AdapterError::UnsupportedQuery, "staging.darwin_nonlocal_mount"));
+        if ((filesystem.f_flags & MNT_RDONLY) != 0)
+            return Result::unavailable(ObservationState::Denied,
+                {ErrorDomain::Posix, EROFS, "staging.darwin_readonly_mount"});
+        struct attrlist alist{};
+        alist.bitmapcount = ATTR_BIT_MAP_COUNT;
+        alist.volattr = ATTR_VOL_INFO | ATTR_VOL_CAPABILITIES;
+        struct {
+            std::uint32_t length;
+            vol_capabilities_attr_t capabilities;
+        } caps{};
+        if (fgetattrlist(dir_fd, &alist, &caps, sizeof(caps), 0) != 0)
+            return Result::unavailable(errno_state(errno),
+                {ErrorDomain::Posix, errno, "staging.darwin_capabilities"});
+        const bool supports_rename_excl =
+            (caps.capabilities.valid[VOL_CAPABILITIES_INTERFACES] & VOL_CAP_INT_RENAME_EXCL) != 0 &&
+            (caps.capabilities.capabilities[VOL_CAPABILITIES_INTERFACES] & VOL_CAP_INT_RENAME_EXCL) != 0;
+        if (!supports_rename_excl)
+            return Result::unavailable(ObservationState::Unsupported,
+                adapter_error(AdapterError::UnsupportedQuery, "staging.darwin_rename_excl_unsupported"));
+        return Result::available(true);
+    }
+#endif
     Observation<CreatedStagingFile> create_staging_file(const NativeName& recovery_hint) const override {
         using Result = Observation<CreatedStagingFile>;
         if (!recovery_hint.is_valid() || !recovery_hint.posix_bytes())
@@ -2379,6 +2456,42 @@ public:
         entry->anonymous_target_capability_=std::move(capability).take_value();
 #endif
         return Result::available({std::move(entry), StagingNamespace::Anonymous, std::nullopt});
+#elif defined(__APPLE__)
+        const int dir_fd = dirfd(directory_.get());
+        const auto qualified = qualify_darwin_staged_publication(dir_fd);
+        if (!qualified.value())
+            return Result::unavailable(qualified.state(), qualified.unavailable_detail()->error);
+        struct stat parent_stat{};
+        if (::ck::files::detail::legacy_fstat(dir_fd, &parent_stat, "legacy.metadata_posix.fstat.darwin_stage_parent") != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "create_staging_file.parent_stat"});
+        if (!S_ISDIR(parent_stat.st_mode) || parent_stat.st_nlink == 0)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::NotDirectory, "create_staging_file.parent_kind"));
+        OwnedDescriptor parent(fcntl(dir_fd, F_DUPFD_CLOEXEC, 0));
+        if (parent.get() < 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "create_staging_file.parent"});
+        const auto* spelling = recovery_hint.posix_bytes();
+        OwnedDescriptor file(openat(parent.get(), spelling->c_str(),
+            O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600));
+        if (file.get() < 0) {
+            const int code = errno;
+            const auto state = code == EEXIST ? ObservationState::Changed : errno_state(code);
+            return Result::unavailable(state, {ErrorDomain::Posix, code, "create_staging_file.darwin_open"});
+        }
+        struct stat held{};
+        if (::ck::files::detail::legacy_fstat(file.get(), &held, "legacy.metadata_posix.fstat.darwin_stage_file") != 0) {
+            const int code = errno;
+            (void)unlinkat(parent.get(), spelling->c_str(), 0);
+            return Result::unavailable(errno_state(code), {ErrorDomain::Posix, code, "create_staging_file.darwin_stat"});
+        }
+        if (!S_ISREG(held.st_mode) || held.st_nlink != 1 || held.st_dev != parent_stat.st_dev) {
+            (void)unlinkat(parent.get(), spelling->c_str(), 0);
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::InvalidNativeResult, "create_staging_file.darwin_kind_links"));
+        }
+        auto entry = std::make_unique<PosixOpenedEntry>(std::move(file), scope_, false, true, true,
+            std::make_unique<PosixPublicationContext>(std::move(parent), recovery_hint, false, true));
+        return Result::available({std::move(entry), StagingNamespace::Named, recovery_hint});
 #else
         return Result::unavailable(ObservationState::Unsupported,
             adapter_error(AdapterError::UnsupportedQuery, "create_staging_file.fd_publication_unqualified"));
@@ -2739,6 +2852,40 @@ public:
         return Result::unavailable(ObservationState::Unknown,
             adapter_error(AdapterError::InventoryLimit, "trash_child.name_exhausted"));
     }
+#if defined(__APPLE__)
+    Observation<bool> discard_child(const NativeName& name, const ObjectIdentity& expected_identity) const override {
+        using Result = Observation<bool>;
+        const auto* spelling = name.posix_bytes();
+        if (!name.is_valid() || !spelling)
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::InvalidIdentifier, "discard_child.name"));
+        if (compare_identity(expected_identity, expected_identity) != IdentityComparison::Same || !identity().value())
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::UnqualifiedIdentity, "discard_child.identity"));
+        const int parent_fd = dirfd(directory_.get());
+        const auto current = stat_metadata(parent_fd, spelling->c_str(), false, scope_, AT_SYMLINK_NOFOLLOW);
+        if (!current.value()) {
+            const auto& e = *current.unavailable_detail();
+            return Result::unavailable(e.state, e.error);
+        }
+        if (!current.value()->identity.value() ||
+            compare_identity(*current.value()->identity.value(), expected_identity) != IdentityComparison::Same ||
+            !current.value()->kind.value() || *current.value()->kind.value() != ObjectKind::RegularFile ||
+            !current.value()->link_count.value() || *current.value()->link_count.value() != 1)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "discard_child.identity_changed"));
+        if (unlinkat(parent_fd, spelling->c_str(), 0) != 0) {
+            const int code = errno;
+            return Result::unavailable(errno_state(code), {ErrorDomain::Posix, code, "discard_child.unlink"});
+        }
+        if (fsync(parent_fd) != 0) {
+            const int code = errno;
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, code, "discard_child.directory_fsync"});
+        }
+        return Result::available(true);
+    }
+#endif
     Observation<bool> publish_anonymous_noreplace(int source, const NativeName& name) const {
 #if defined(__linux__)
         const auto now = inspect_basic();
@@ -2754,6 +2901,103 @@ public:
             adapter_error(AdapterError::UnsupportedQuery, "publish_anonymous.native_unavailable"));
 #endif
     }
+#if defined(__APPLE__)
+    Observation<bool> publish_darwin_staged_noreplace(int source_fd, int stage_dir_fd,
+                                                      const NativeName& stage_name,
+                                                      const NativeName& dst_name) const {
+        using Result = Observation<bool>;
+        if (!stage_name.is_valid() || !stage_name.posix_bytes() || !dst_name.is_valid() || !dst_name.posix_bytes())
+            return Result::unavailable(ObservationState::Failed,
+                adapter_error(AdapterError::InvalidIdentifier, "staging.darwin_name"));
+        const auto now = inspect_basic();
+        if (!now.value()) return Result::unavailable(now.state(), now.unavailable_detail()->error);
+        if (!identity().value() || !now.value()->identity.value() ||
+            compare_identity(*identity().value(), *now.value()->identity.value()) != IdentityComparison::Same)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "staging.darwin_parent_changed"));
+        const int dst_dir_fd = dirfd(directory_.get());
+        const auto qualified = qualify_darwin_staged_publication(dst_dir_fd);
+        if (!qualified.value())
+            return Result::unavailable(qualified.state(), qualified.unavailable_detail()->error);
+        struct stat held{}, stage_parent{}, dst_parent{}, stage_entry{};
+        if (::ck::files::detail::legacy_fstat(source_fd, &held, "legacy.metadata_posix.fstat.darwin_pub_source") != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "staging.darwin_source_stat"});
+        if (::ck::files::detail::legacy_fstat(stage_dir_fd, &stage_parent, "legacy.metadata_posix.fstat.darwin_pub_stage_parent") != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "staging.darwin_stage_parent_stat"});
+        if (::ck::files::detail::legacy_fstat(dst_dir_fd, &dst_parent, "legacy.metadata_posix.fstat.darwin_pub_dst_parent") != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "staging.darwin_dst_parent_stat"});
+        if (!S_ISREG(held.st_mode) || held.st_nlink != 1)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "staging.darwin_source_shape"));
+        if (!S_ISDIR(stage_parent.st_mode) || stage_parent.st_nlink == 0 ||
+            !S_ISDIR(dst_parent.st_mode) || dst_parent.st_nlink == 0)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::NotDirectory, "staging.darwin_parent_kind"));
+        if (held.st_dev != dst_parent.st_dev || stage_parent.st_dev != dst_parent.st_dev)
+            return Result::unavailable(ObservationState::Unsupported,
+                {ErrorDomain::Posix, EXDEV, "staging.darwin_cross_volume"});
+        const char* stage_spelling = stage_name.posix_bytes()->c_str();
+        const char* dst_spelling = dst_name.posix_bytes()->c_str();
+        if (fstatat(stage_dir_fd, stage_spelling, &stage_entry, AT_SYMLINK_NOFOLLOW) != 0) {
+            const int code = errno;
+            return Result::unavailable(code == ENOENT ? ObservationState::Changed : errno_state(code),
+                {ErrorDomain::Posix, code, "staging.darwin_stage_lookup"});
+        }
+        if (stage_entry.st_dev != held.st_dev || stage_entry.st_ino != held.st_ino ||
+            !S_ISREG(stage_entry.st_mode) || stage_entry.st_nlink != 1)
+            return Result::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "staging.darwin_stage_substituted"));
+        if (fsync(source_fd) != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "staging.darwin_file_before_fsync"});
+        if (fcntl(source_fd, F_FULLFSYNC) != 0)
+            return Result::unavailable(errno_state(errno), {ErrorDomain::Posix, errno, "staging.darwin_file_before_fullsync"});
+        unsigned int flags = RENAME_EXCL;
+#ifdef RENAME_NOFOLLOW_ANY
+        flags |= RENAME_NOFOLLOW_ANY;
+#endif
+        if (renameatx_np(stage_dir_fd, stage_spelling, dst_dir_fd, dst_spelling, flags) != 0) {
+            const int code = errno;
+            if (code == EEXIST)
+                return Result::unavailable(ObservationState::Changed,
+                    {ErrorDomain::Posix, code, "staging.darwin_rename_occupied"});
+            if (code == ENOSYS || code == ENOTSUP || code == EOPNOTSUPP || code == EXDEV)
+                return Result::unavailable(ObservationState::Unsupported,
+                    {ErrorDomain::Posix, code, "staging.darwin_rename_unsupported"});
+            if (code == EACCES || code == EPERM)
+                return Result::unavailable(ObservationState::Denied,
+                    {ErrorDomain::Posix, code, "staging.darwin_rename_denied"});
+            return Result::unavailable(ObservationState::Failed,
+                {ErrorDomain::Posix, code, "staging.darwin_rename"});
+        }
+        // Effect occurred: any post-rename failure must be Unknown so callers reconcile.
+        struct stat held_after{}, published{};
+        if (::ck::files::detail::legacy_fstat(source_fd, &held_after, "legacy.metadata_posix.fstat.darwin_pub_held_after") != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_held_after"});
+        if (fstatat(dst_dir_fd, dst_spelling, &published, AT_SYMLINK_NOFOLLOW) != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_destination_after"});
+        if (held_after.st_dev != held.st_dev || held_after.st_ino != held.st_ino ||
+            !S_ISREG(held_after.st_mode) || held_after.st_nlink != 1 ||
+            published.st_dev != held.st_dev || published.st_ino != held.st_ino ||
+            !S_ISREG(published.st_mode) || published.st_nlink != 1)
+            return Result::unavailable(ObservationState::Unknown,
+                adapter_error(AdapterError::MetadataChanged, "staging.darwin_identity_after"));
+        if (fsync(source_fd) != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_file_after_fsync"});
+        if (fcntl(source_fd, F_FULLFSYNC) != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_file_after_fullsync"});
+        if (fsync(dst_dir_fd) != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_directory_fsync"});
+        if (stage_parent.st_ino != dst_parent.st_ino && fsync(stage_dir_fd) != 0)
+            return Result::unavailable(ObservationState::Unknown,
+                {ErrorDomain::Posix, errno, "staging.darwin_stage_directory_fsync"});
+        return Result::available(true);
+    }
+#endif
 
     Observation<bool> rename_child_noreplace(const NativeName& name, const ObjectIdentity& expected_identity,
                                               const DirectoryCursor& destination,
@@ -3664,13 +3908,25 @@ private:
 Observation<bool> PosixOpenedEntry::publish_noreplace(const DirectoryCursor& destination, const NativeName& name) {
     if (!publication_)
         return OpenedEntry::publish_noreplace(destination, name);
-    if (!publication_->anonymous)
-        return Observation<bool>::unavailable(ObservationState::Unsupported,
-            adapter_error(AdapterError::UnsupportedQuery, "publish_noreplace.named_source_unqualified"));
     const auto* cursor = dynamic_cast<const PosixDirectoryCursor*>(&destination);
     if (!cursor || !cursor->identity().value() || cursor->identity().value()->scope != scope_)
         return Observation<bool>::unavailable(ObservationState::Unsupported,
             adapter_error(AdapterError::UnsupportedQuery, "publish_noreplace.destination_adapter"));
+#if defined(__APPLE__)
+    if (publication_->staged_publication) {
+        if (publication_->published)
+            return Observation<bool>::unavailable(ObservationState::Changed,
+                adapter_error(AdapterError::MetadataChanged, "publish_noreplace.already_published"));
+        auto result = cursor->publish_darwin_staged_noreplace(
+            descriptor_.get(), publication_->parent.get(), publication_->name, name);
+        if (result.value() || result.state() == ObservationState::Unknown)
+            publication_->published = true;
+        return result;
+    }
+#endif
+    if (!publication_->anonymous)
+        return Observation<bool>::unavailable(ObservationState::Unsupported,
+            adapter_error(AdapterError::UnsupportedQuery, "publish_noreplace.named_source_unqualified"));
     return cursor->publish_anonymous_noreplace(descriptor_.get(), name);
 }
 
@@ -3682,6 +3938,12 @@ Observation<bool> detail::prepare_native_archive_file(OpenedEntry& file,std::uin
         adapter_error(AdapterError::UnqualifiedIdentity,"archive.native_creator_required"));
     return native->prepare_archive(size,sparse);
 }
+#if defined(__APPLE__)
+void detail::punch_native_archive_hole(OpenedEntry& file,std::uint64_t offset,std::uint64_t length) noexcept {
+    if(auto* native=dynamic_cast<PosixOpenedEntry*>(&file))
+        native->punch_archive_hole(offset,length);
+}
+#endif
 std::optional<MetadataCaptureCleanupError> detail::finish_native_archive_file(OpenedEntry& file) noexcept {
     auto* native=dynamic_cast<PosixOpenedEntry*>(&file);
     if(!native)return MetadataCaptureCleanupError{ObservationState::Unsupported,ErrorDomain::Adapter,

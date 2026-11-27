@@ -173,6 +173,18 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
         }
         case NativeArchivePhase::Flush: {
             stream.file.reset();
+            if(request.sparse){
+                std::uint64_t cursor=0;
+                for(const auto& e:request.extents){
+                    if(e.offset>cursor)detail::punch_native_archive_hole(*stage.entry,cursor,e.offset-cursor);
+                    cursor=e.offset+e.bytes.size();
+                }
+                for(const auto& r:stream.extents){
+                    if(r.offset>cursor)detail::punch_native_archive_hole(*stage.entry,cursor,r.offset-cursor);
+                    cursor=r.offset+r.length;
+                }
+                if(request.logical_size>cursor)detail::punch_native_archive_hole(*stage.entry,cursor,request.logical_size-cursor);
+            }
             if(!okay(stage.entry->flush_content())||!append(OperationJournalState::Copied))break;
             auto b=stage.entry->inspect_basic();if(!accept(b))break;verify_before=std::move(b).take_value();
             if(!verify_before->logical_size.value()||*verify_before->logical_size.value()!=request.logical_size){fail(invalid("archive.size_after_write"));break;}
@@ -250,7 +262,7 @@ struct NativeArchiveWriteJob::Impl final:MetadataCaptureFailureLatch {
 NativeArchiveWriteJob::NativeArchiveWriteJob(std::unique_ptr<Impl> p):impl_(std::move(p)){}
 NativeArchiveWriteJob::~NativeArchiveWriteJob(){finish_io();}
 bool NativeArchiveWriteJob::platform_supports_publication() noexcept {
-#if defined(__linux__) || defined(_WIN32)
+#if defined(__linux__) || defined(_WIN32) || defined(__APPLE__)
     return true;
 #else
     return false;

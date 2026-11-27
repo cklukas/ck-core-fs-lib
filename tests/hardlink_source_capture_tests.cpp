@@ -178,25 +178,10 @@ void source_version(){
  yes(job->finish_io());
 }
 void native_copy(){Fixture f;yes(prepare_native_operation_journal_root(f.journal_address()));
-#if defined(__APPLE__)
- const auto source_before=mac_capability_fixture::observe(f.root/"source");
- const auto target_before=mac_capability_fixture::observe(f.root/"target");
-#endif
  NativeOperationCopyBatchRequest r;r.sources={take(HeldChild::observe_with_access(f.source,f.original,EntryAccess::ContentRead))};r.destination=f.target;r.destination_names={name("copy")};r.journal_root=f.journal_address();r.journal_id.bytes[0]=std::byte{71};r.policy.metadata_scope=RegularMetadataScope::OrdinaryCallerVisibleV1;r.policy.metadata_policy=policy();r.open_journal=open_native_operation_journal_file;auto created=create_native_operation_copy_batch(std::move(r));
-#if defined(__APPLE__)
- check(!created.value()&&created.state()==ObservationState::Unsupported,"Mac hardlink copy preflight refusal");
- const auto& failure=*created.unavailable_detail();
- check(failure.error.domain==ErrorDomain::Adapter&&failure.error.code==4&&
-   failure.error.operation=="preflight.fd_publication_unqualified","exact Mac preflight refusal");
- check(mac_capability_fixture::observe(f.root/"source")==source_before,"both source aliases unchanged");
- check(mac_capability_fixture::observe(f.root/"target")==target_before,"no target or staging published");
- for(const auto& file:std::filesystem::directory_iterator(f.root/"journals"))
-  check(!file.path().filename().native().starts_with(".ck-copy-journal-"),"no journal before publication preflight passes");
-#else
  auto job=take(std::move(created));
  for(unsigned i=0;i<10000&&job->state()!=OperationBatchState::Complete&&job->state()!=OperationBatchState::NeedsReconciliation&&job->state()!=OperationBatchState::Failed&&job->state()!=OperationBatchState::Cancelled;++i)job->advance();
 check(job->state()==OperationBatchState::Complete,"native hardlink source copy Complete");check(f.read(f.target,name("copy"))==f.bytes,"actual copied destination bytes");check(f.read(f.source,f.original)==f.bytes&&f.read(f.source,f.alias)==f.bytes,"copy preserves both source aliases");auto target=take(f.target->open_child(name("copy")));check(*take(target->inspect_basic()).link_count.value()==1,"copied destination has own single link");
-#endif
 }
 void target_alias(){Fixture f;auto seed=take(f.source->create_child_file(name("single-source")));check(take(seed->write_content(0,f.bytes))==f.bytes.size(),"single-link reference bytes");yes(seed->finish_content_writes());auto source=take(f.source->open_child(name("single-source"),EntryAccess::ContentRead|EntryAccess::MetadataAndAttributes|EntryAccess::MetadataAndSecurity));auto snapshot=take(capture_metadata_replay(*source,policy()));auto unique=take(f.target->create_child_file(name("writer")));check(take(unique->write_content(0,f.bytes))==f.bytes.size(),"target setup bytes");auto writer=std::shared_ptr<OpenedEntry>(std::move(unique));auto basic=take(writer->inspect_basic());auto alias=f.target->create_hard_link(name("writer"),*basic.identity.value(),*f.target,name("writer-alias"));
 yes(std::move(alias));check(*take(writer->inspect_basic()).link_count.value()==2,"actual writable target count2");auto qualified=writer->qualify_metadata_replay(policy());if(qualified.unavailable_detail()){const auto&e=*qualified.unavailable_detail();std::printf("TARGET_ALIAS_QUALIFY state=%u domain=%u code=%lld op=%s\n",unsigned(e.state),unsigned(e.error.domain),(long long)e.error.code,e.error.operation.c_str());}check(!qualified.value()&&qualified.state()==ObservationState::Unsupported&&qualified.unavailable_detail()->error.domain==ErrorDomain::Adapter&&qualified.unavailable_detail()->error.code==14,"native writable target count2 qualification denied");auto before=take(writer->inspect_basic());auto applied=apply_metadata_replay(*writer,snapshot);check(!applied.value()&&applied.state()==ObservationState::Unsupported&&applied.unavailable_detail()->error.domain==ErrorDomain::Adapter&&applied.unavailable_detail()->error.code==14,"target alias denied before metadata replay");auto after=take(writer->inspect_basic());check(*before.modified.value()==*after.modified.value()&&*before.changed.value()==*after.changed.value(),"aliased target timestamps unchanged");

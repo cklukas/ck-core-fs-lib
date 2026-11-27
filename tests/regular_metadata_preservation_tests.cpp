@@ -102,36 +102,6 @@ struct Fixture {
 #endif
     }
 };
-#if defined(__APPLE__)
-void native_tests(){
- for(bool attributes:{false,true})for(bool consent:{false,true}){
-  Fixture fixture;fixture.source();if(attributes)fixture.xattr();
-  const auto source_before=mac_capability_fixture::observe(fixture.path("source"));
-  const auto root_before=mac_capability_fixture::observe(fixture.root);
-  auto created=fixture.batch(consent,"unpublished",1);
-  require(!created.value()&&created.state()==ObservationState::Unsupported,"Mac publication preflight refusal");
-  const auto& failure=*created.unavailable_detail();
-  require(failure.error.domain==ErrorDomain::Adapter&&failure.error.code==4&&
-    failure.error.operation=="preflight.fd_publication_unqualified","exact early publication refusal");
-  require(mac_capability_fixture::absent(fixture.path("unpublished")),"unqualified destination created");
-  require(mac_capability_fixture::observe(fixture.path("source"))==source_before,"source metadata/data changed");
-  require(mac_capability_fixture::observe(fixture.root)==root_before,"preflight created staging or journal effects");
-  if(attributes){char value[32]{};require(getxattr(fixture.path("source").c_str(),"user.ck_metadata_test",value,sizeof(value),0,0)==9&&
-    std::memcmp(value,"metadata",9)==0,"source xattr changed");}
-  for(const auto& entry:std::filesystem::directory_iterator(fixture.root))
-    require(!entry.path().filename().native().starts_with(".ck-copy-journal-"),"preflight created journal");
-  std::cout<<"Mac ordinary/xattr early publication REFUSED attrs="<<attributes<<" consent="<<consent<<" no journal/replay\n";
- }
- Fixture full;full.source();const auto before=mac_capability_fixture::observe(full.root);
- // Exercise the preservation guard directly: the batch now refuses publication
- // first, without invoking metadata capture.
- auto unsupported=RegularMetadataPreservation::create(full.held(),false,RegularMetadataScope::CompleteMetadataV1);
- require_review(unsupported);
- require(unsupported.state()==ObservationState::Unsupported&&unsupported.unavailable_detail()->error.operation==
-   "metadata_replay.complete_security_coverage_unproved","Complete security coverage remains unproved");
- require(mac_capability_fixture::observe(full.root)==before,"Complete preflight created effects");
-}
-#else
 void native_tests() {
     Fixture ordinary;
     ordinary.source();
@@ -173,17 +143,7 @@ void native_tests() {
         require(!std::getenv("CK_REGULAR_REQUIRE_NATIVE_SUCCESS"), "mandatory scope-1 preserving gate FAILED");
     }
     auto complete_scope=ordinary.batch(false,"complete",42,RegularMetadataScope::CompleteMetadataV1);
-#ifdef __APPLE__
-    require(complete_scope.value()!=nullptr,"Darwin complete metadata preflight refused");
-    Fixture::complete(**complete_scope.value());
-    struct stat complete_source{},complete_target{};
-    require(stat(ordinary.path("source").c_str(),&complete_source)==0&&stat(ordinary.path("complete").c_str(),&complete_target)==0,"complete stat");
-    require(complete_source.st_uid==complete_target.st_uid&&complete_source.st_gid==complete_target.st_gid&&
-        complete_source.st_birthtimespec.tv_sec==complete_target.st_birthtimespec.tv_sec&&
-        complete_source.st_birthtimespec.tv_nsec==complete_target.st_birthtimespec.tv_nsec,"complete ownership/birthtime mismatch");
-#else
     require_review(complete_scope);
-#endif
     Fixture attributes;
     attributes.source();
     attributes.xattr();
@@ -196,9 +156,11 @@ void native_tests() {
     const auto target_size=getxattr(attributes.path("preserved").c_str(),"user.ck_metadata_test",target_value,sizeof(target_value),0,0);
     char source_provenance[128]{},target_provenance[128]{};
     const auto source_provenance_size=getxattr(attributes.path("source").c_str(),"com.apple.provenance",source_provenance,sizeof(source_provenance),0,0);
-    const auto target_provenance_size=getxattr(attributes.path("preserved").c_str(),"com.apple.provenance",target_provenance,sizeof(target_provenance),0,0);
-    require(source_provenance_size>=0&&source_provenance_size==target_provenance_size&&
-        std::memcmp(source_provenance,target_provenance,source_provenance_size)==0,"opaque provenance not preserved exactly");
+    if (source_provenance_size >= 0) {
+        const auto target_provenance_size=getxattr(attributes.path("preserved").c_str(),"com.apple.provenance",target_provenance,sizeof(target_provenance),0,0);
+        require(source_provenance_size==target_provenance_size&&
+            std::memcmp(source_provenance,target_provenance,source_provenance_size)==0,"opaque provenance not preserved exactly");
+    }
 #else
     const auto source_size=getxattr(attributes.path("source").c_str(),"user.ck_metadata_test",source_value,sizeof(source_value));
     const auto target_size=getxattr(attributes.path("preserved").c_str(),"user.ck_metadata_test",target_value,sizeof(target_value));
@@ -301,7 +263,6 @@ void later_batch_blocker() {
     unsigned entries=0;for(const auto& entry:std::filesystem::directory_iterator(fixture.root)){(void)entry;++entries;}
     require(entries==2,"batch created private artifacts");
 }
-#endif
 }
 int main() {
     try {

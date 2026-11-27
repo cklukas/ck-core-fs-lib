@@ -445,17 +445,25 @@ root leaf even after its live source handles have been released. These
 fields support read-only reconciliation. Source retirement requires fresh
 native authority and a stability proof. Versions 1–6 remain readable.
 
-Ordinary named creation is separate from staging. POSIX name-based publication
-cannot satisfy the source-identity contract by checking before and after
-rename. It is refused rather than silently substituted for held-object
-publication. The current macOS provider has no qualified strong publication
-implementation; positive macOS copy/execution gates remain open.
-
-The [2026-11-14 B-00/B-01 audit](macos-publication-audit.md) adds installed-C
-evidence and native counterexamples: held-source clone does not return a new
-destination owner, and private-stage exclusive rename can still select a
-substituted source. Equal observed bytes do not prove creator ownership. The
-production refusal remains. The [preflight and receipt contract](transfer-preflight-and-publication-receipts.md)
+Ordinary named creation (`create_child_file`) remains separate from staging and
+refuses `publish_noreplace` on all POSIX platforms. On Linux, staging uses
+`O_TMPFILE` anonymous descriptors published via `linkat` (`AT_EMPTY_PATH` or
+verified `/proc/thread-self/fd`). On Windows, staging uses exclusive
+`FILE_SHARE_READ` handles published via `FileRenameInfoEx`. On macOS (Option B,
+2026-11-27), `create_staging_file` admits qualified local APFS mounts
+(`MNT_LOCAL`, non-read-only, `VOL_CAP_INT_RENAME_EXCL`) using private `0600`
+`O_CREAT | O_EXCL | O_NOFOLLOW` staging files, `fsync`/`F_FULLFSYNC`, atomic
+`renameatx_np(..., RENAME_EXCL | RENAME_NOFOLLOW_ANY)`, post-publish
+`fstatat(..., AT_SYMLINK_NOFOLLOW)` identity verification, and parent directory
+`fsync`; cross-volume move source retirement verifies before/after
+`BasicMetadata` (`identity`, `link_count == 1`, size, mtime, ctime, mode,
+uid/gid) and fails closed on change. Because XNU has no public held-FD link or
+same-UID kernel exclusion lease, macOS Option B operates under a documented
+non-adversarial same-UID threat model (a concurrent adversarial process under
+the same UID is outside the macOS isolation boundary); see
+[Darwin staged publication](darwin-protected-publication.md) and the
+[2026-11-14 audit](macos-publication-audit.md) for the underlying XNU findings.
+The [preflight and receipt contract](transfer-preflight-and-publication-receipts.md)
 adds asynchronous read-only held-input assessment and a typed same-object
 publication receipt. A separate clone/observation capability remains unenabled;
 observed content/identity cannot create a receipt or authorize source removal.

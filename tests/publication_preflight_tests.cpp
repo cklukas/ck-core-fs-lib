@@ -190,11 +190,12 @@ int main() {
     destination.present=true;
     report=preflight_regular_transfer(**held.value(),destination,name,TransferPreflightOperation::CopyBasedMove);
     assert(report.destination_absent.value() && !*report.destination_absent.value());
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__linux__) && !defined(__APPLE__)
     assert(report.source_retirement.state()==ObservationState::Unsupported);
-#endif
-#if !defined(__linux__) && !defined(_WIN32)
     assert(report.publication.state()==ObservationState::Unsupported);
+#else
+    assert(report.source_retirement.state()==ObservationState::Unknown);
+    assert(report.publication.state()==ObservationState::Unknown);
 #endif
     std::stop_source stop;stop.request_stop();const auto reads=destination.reads;
     report=preflight_regular_transfer(**held.value(),destination,name,TransferPreflightOperation::Copy,stop.get_token());
@@ -221,9 +222,11 @@ int main() {
     unsigned journals=0;move.open_journal=[&](const auto&,const auto&,bool){++journals;return Observation<std::unique_ptr<OperationJournalFile>>::unavailable(ObservationState::Denied,{ErrorDomain::Posix,13,"injected.journal"});};
     auto blocked=create_native_operation_move_batch(move);assert(!blocked.value()&&journals==0);
     assert(blocked.unavailable_detail()->error.operation=="native_operation_move.metadata_loss_consent");
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__linux__) && !defined(__APPLE__)
     move.allow_unhandled_metadata_loss=true;blocked=create_native_operation_move_batch(move);assert(!blocked.value()&&journals==0);
     assert(blocked.state()==ObservationState::Unsupported);
+#else
+    move.allow_unhandled_metadata_loss=true;
 #endif
     move.sources.pop_back();move.destination_names.pop_back();
     auto rename=create_native_operation_move_batch(move);assert(!rename.value()&&journals==1);

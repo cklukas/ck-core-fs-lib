@@ -21,7 +21,7 @@ Observation<bool> owner(const Observation<BasicMetadata>& fresh,const Observatio
 }
 }
 Observation<bool> regular_publication_preflight() {
-#if !defined(__linux__) && !defined(_WIN32)
+#if !defined(__linux__) && !defined(_WIN32) && !defined(__APPLE__)
     return unavailable(ObservationState::Unsupported,"preflight.fd_publication_unqualified");
 #else
     return unavailable(ObservationState::Unknown,"preflight.publication_requires_execution_checks");
@@ -36,7 +36,7 @@ TransferPreflightReport preflight_regular_transfer(const HeldChild& source,const
     r.publication=regular_publication_preflight();
     r.source_retirement=unavailable(ObservationState::Unknown,"preflight.retirement_not_requested",AdapterError::NotApplicable);
     if(operation==TransferPreflightOperation::CopyBasedMove) {
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__linux__) && !defined(__APPLE__)
         r.source_retirement=unavailable(ObservationState::Unsupported,"preflight.source_exclusion_unqualified");
 #else
         r.source_retirement=unavailable(ObservationState::Unknown,"preflight.retirement_requires_execution_checks");
@@ -168,7 +168,7 @@ Observation<bool> preflight_copy_requirements(const HeldChild& source,const Meta
     if(stop.stop_requested())return unavailable(ObservationState::Unknown,"preflight.cancelled",AdapterError::InterruptedRead);
     auto publication=regular_publication_preflight();
     if(publication.state()==ObservationState::Unsupported)return publication;
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__linux__) && !defined(__APPLE__)
     if(operation==TransferPreflightOperation::CopyBasedMove)
         return unavailable(ObservationState::Unsupported,"preflight.source_exclusion_unqualified");
 #endif

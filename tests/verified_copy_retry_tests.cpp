@@ -122,19 +122,12 @@ void native_positive(Fixture& fixture) {
     auto job=take(VerifiedCopyRetryJob::create(fixture.request()));assert(review(*job)==VerifiedCopyRetryState::AwaitingReview);
     assert(job->prefix_bytes()==fixture.prefix&&job->reviewed_bytes()==fixture.bytes.size()&&job->reviewed_digest()&&job->origin_digest());
     yes(job->approve());assert(!job->approve().value());finish(*job);yes(job->finish_io());
-#ifdef __APPLE__
-    assert(job->state()==VerifiedCopyRetryState::ReviewRequired&&job->failure()&&job->failure()->state==ObservationState::Unsupported);
-    assert(job->failure()->error.operation=="preflight.fd_publication_unqualified");assert(missing(*fixture.directory,fixture.final_name));
-    assert(missing(*fixture.journal_directory,fixture.attempt_name));
-    std::puts("Mac native strong publication correctly Unsupported; no positive resume claimed");
-#else
     if(job->failure())std::fprintf(stderr,"copy failed %s\n",job->failure()->error.operation.c_str());
     assert(job->state()==VerifiedCopyRetryState::Complete&&job->copied_prefix_bytes()==fixture.prefix);
     assert(read(*fixture.directory,fixture.final_name)==fixture.bytes);
     auto attempt=read(*fixture.journal_directory,fixture.attempt_name);auto journal=take(decode_operation_journal(attempt));assert(!journal.tail&&journal.journal->state(0)==OperationJournalState::Complete);
     assert(journal.journal->records().front().evidence.size()==164);
     std::puts("Actual native prefix resume: prefix 65559 bytes plus suffix, full independent SHA, metadata and publication passed");
-#endif
     fixture.unchanged();
 }
 class WritableMapping {
@@ -195,14 +188,9 @@ void c_positive(Fixture& fixture) {
     assert(before.copied_bytes==0&&before.copied_prefix_bytes==0);
     assert(ckfer_execute_v1(job,before.review_id+1)==CKFE_API_STALE_PLAN);assert(ckfer_execute_v1(job,before.review_id)==CKFE_API_OK);
     assert(ckfer_execute_v1(job,before.review_id)!=CKFE_API_OK);auto after=await(job,true);uint32_t drained=0;assert(ckfer_worker_drained_v1(job,&drained)==CKFE_API_OK&&drained);
-#ifdef __APPLE__
-    assert(after.state==CKFER_REVIEW_REQUIRED&&after.failure_state==CKFE_OBSERVATION_UNSUPPORTED&&after.recovery_required);
-    assert(after.failure_operation[0]);
-#else
     if(after.state!=CKFER_COMPLETE)std::fprintf(stderr,"C retry failure %u %lld %s\n",after.failure_state,static_cast<long long>(after.failure_code),after.failure_operation);
     assert(after.state==CKFER_COMPLETE&&after.copied_prefix_bytes==fixture.prefix&&!after.recovery_required);
     assert(read(*fixture.directory,fixture.final_name)==fixture.bytes);
-#endif
     ckfer_release(job);fixture.unchanged();
 }
 void c_validation(Fixture& fixture) {
@@ -265,12 +253,8 @@ void c_prepared_roots(Fixture& fixture,bool finish_before_execution) {
     const auto before=await(job,false);assert(before.state==CKFER_AWAITING_REVIEW);
     assert(!root_poll(original).worker_drained&&!root_poll(attempt).worker_drained);
     assert(ckfer_execute_v1(job,before.review_id)==CKFE_API_OK);const auto after=await(job,true);
-#ifdef __APPLE__
-    assert(after.state==CKFER_REVIEW_REQUIRED&&after.failure_state==CKFE_OBSERVATION_UNSUPPORTED);
-#else
     assert(after.state==CKFER_COMPLETE&&after.copied_prefix_bytes==fixture.prefix);
     assert(read(*fixture.directory,fixture.final_name)==fixture.bytes);
-#endif
     if(!finish_before_execution)
         assert(ckfjr_finish_v1(original)==CKFE_API_OK&&ckfjr_finish_v1(attempt)==CKFE_API_OK);
     // A terminal retry handle owns only cached results. Both native root
@@ -284,11 +268,7 @@ void c_prepared_roots(Fixture& fixture,bool finish_before_execution) {
     ckfer_release(job);
     assert(missing(*fixture.directory,fixture.attempt_name));
     auto opened=take(fixture.journal_directory->open_directory_child(child));
-#ifdef __APPLE__
-    assert(missing(*opened,fixture.attempt_name));
-#else
     assert(!missing(*opened,fixture.attempt_name));
-#endif
     fixture.unchanged();
     std::puts("Native C prepared original/attempt roots: pathless identity binding, cached-terminal root drain and independent lifecycle passed");
 }
@@ -332,7 +312,6 @@ int main(int argc,char** argv) {
         mapping.tamper();yes(job->approve());finish(*job);yes(job->finish_io());assert(job->state()==VerifiedCopyRetryState::ReviewRequired);
         assert(job->failure()->error.operation=="copy_retry.prefix_mismatch");assert(missing(*directory,fixture.attempt_name));fixture.unchanged(true);
     }
-#ifndef __APPLE__
     {
         Fixture fixture(root,directory);WritableMapping mapping(root,fixture.candidate_name,static_cast<size_t>(fixture.prefix));
         auto job=take(VerifiedCopyRetryJob::create(fixture.request()));assert(review(*job)==VerifiedCopyRetryState::AwaitingReview);yes(job->approve());
@@ -342,7 +321,6 @@ int main(int argc,char** argv) {
         assert(job->copied_prefix_bytes()==fixture.prefix&&missing(*directory,fixture.final_name));fixture.unchanged(true);
         std::puts("Post-review writable-mapping candidate substitution refused by frozen whole SHA");
     }
-#endif
     {
         Fixture fixture(root,directory);WritableMapping mapping(root,fixture.source_name,fixture.bytes.size());
         auto job=take(VerifiedCopyRetryJob::create(fixture.request()));assert(review(*job)==VerifiedCopyRetryState::AwaitingReview);

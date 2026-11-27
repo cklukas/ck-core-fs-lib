@@ -1272,7 +1272,13 @@ struct ReviewedTreePlanJob::Impl {
                 if(!unchanged(*pinned.value(),n.metadata)){fail(error(AdapterError::MetadataChanged,"reviewed_tree.publication_pin_changed",ObservationState::Changed),true);return;}
                 n.entry.metadata_digest=*staging_metadata_fact;n.entry.metadata_digest->before=n.entry.metadata_digest->after=n.entry.object;
                 n.entry.digest=*staging_main_fact;n.all_stream_bytes=staging_all_stream_bytes;
-            }else n.entry.digest=*incoming.entry.digest;
+            }else {
+                n.entry.digest=*incoming.entry.digest;
+                if(incoming.entry.metadata_digest){
+                    n.entry.metadata_digest=*incoming.entry.metadata_digest;
+                    n.entry.metadata_digest->before=n.entry.metadata_digest->after=n.entry.object;
+                }
+            }
             n.entry.digest->before=n.entry.digest->after=n.entry.object;
         }
         const auto created_key = n.entry.relative_path;
@@ -1450,7 +1456,7 @@ struct ReviewedTreePlanJob::Impl {
             .operation = FileOperation::Copy,
             .verify_metadata_before_publication = {}};
         r.reviewed_content_digest=n.entry.digest->bytes;
-        r.finish_metadata=[policy]{return policy->finish_progressive_io();};
+        if (file_policy) r.finish_metadata=[policy]{return policy->finish_progressive_io();};
         r.prepare_metadata = [this, policy](OpenedEntry& stage, std::stop_token token) {
             staging = &stage;
             auto prepared = policy->prepare(stage, token);

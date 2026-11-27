@@ -1,14 +1,22 @@
 // Copyright (c) 2026 C. Klukas. All rights reserved.
 // SPDX-License-Identifier: LGPL-2.0-or-later
 #include "directory_cursor.hpp"
+#include "native_archive_write_job.hpp"
 #include "native_filesystem.hpp"
+#include "publication_receipt.hpp"
 #include "regular_metadata_preservation.hpp"
+#include "sha256.hpp"
 #include "staging_file.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#ifdef __APPLE__
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #ifdef __linux__
 #include <cerrno>
 #include <fcntl.h>
@@ -165,6 +173,127 @@ void readonly_successor(const std::shared_ptr<const DirectoryCursor>& directory,
     assert(read(*directory,"readonly-published")=="readonly linked bytes");
     (void)root;
 }
+#elif defined(__APPLE__)
+void darwin_staged_publication(const std::shared_ptr<const DirectoryCursor>& directory, const NativeAbsolutePath& root) {
+    // 1. Positive staged no-replace publication + same-object receipt + double-publish refusal.
+    auto created = take(directory->create_staging_file(name(".darwin-stage-1")));
+    assert(created.entry && created.staging_namespace == StagingNamespace::Named &&
+           created.name && *created.name == name(".darwin-stage-1"));
+    const auto before = take(created.entry->inspect_basic());
+    assert(before.kind.value() && *before.kind.value() == ObjectKind::RegularFile);
+    assert(before.link_count.value() && *before.link_count.value() == 1);
+    write(*created.entry, "darwin option b staged payload");
+    auto receipt = take(publish_same_object_noreplace(*created.entry, *directory, name("darwin-published")));
+    assert(compare_identity(receipt.object(), *before.identity.value()) == IdentityComparison::Same);
+    assert(receipt.name() == name("darwin-published"));
+    assert(take(created.entry->finish_content_writes()));
+    assert(read(*directory, "darwin-published") == "darwin option b staged payload");
+    assert(missing(*directory, ".darwin-stage-1"));
+    // Second publication on the same entry must fail closed.
+    assert(!created.entry->publish_noreplace(*directory, name("darwin-published-twice")).value());
+    assert(missing(*directory, "darwin-published-twice"));
+
+    // 2. Occupied target preservation (EEXIST -> Changed) + discard_child cleanup.
+    {
+        auto occupant = take(directory->create_child_file(name("darwin-occupied")));
+        write(*occupant, "keep-existing-occupant");
+        assert(take(occupant->finish_content_writes()));
+    }
+    auto stage2 = take(directory->create_staging_file(name(".darwin-stage-2")));
+    write(*stage2.entry, "should-not-replace");
+    const auto stage2_id = *take(stage2.entry->inspect_basic()).identity.value();
+    const auto refused = stage2.entry->publish_noreplace(*directory, name("darwin-occupied"));
+    assert(!refused.value() && refused.state() == ObservationState::Changed);
+    assert(read(*directory, "darwin-occupied") == "keep-existing-occupant");
+    assert(take(directory->discard_child(name(".darwin-stage-2"), stage2_id)));
+    assert(take(stage2.entry->finish_content_writes()));
+    assert(missing(*directory, ".darwin-stage-2"));
+
+    // 3. Ordinary create_child_file still refuses publish_noreplace.
+    auto ordinary = take(directory->create_child_file(name("darwin-ordinary")));
+    write(*ordinary, "ordinary file");
+    assert(ordinary->publish_noreplace(*directory, name("darwin-ordinary-pub")).state() == ObservationState::Unsupported);
+    assert(take(ordinary->finish_content_writes()));
+    assert(missing(*directory, "darwin-ordinary-pub"));
+
+    // 4. NativeArchiveWriteJob sparse APFS archive creation + readback + occupied refusal.
+    assert(NativeArchiveWriteJob::platform_supports_publication());
+    const std::string dest_dir_path = *take(root.child_address(name("archive-dest"))).posix_bytes();
+    assert(::mkdir(dest_dir_path.c_str(), 0700) == 0);
+    auto archive_dest = std::shared_ptr<const DirectoryCursor>(take(directory->open_directory_child(name("archive-dest"))));
+    PreparedJournalRootRequest rr{directory, name(".darwin-journal-root"), JournalRootDisposition::ProvisionChild};
+    JournalRootPreparationProgress rp;
+    auto journal_root = take(prepare_native_journal_root(std::move(rr), rp));
+    const auto to_bytes = [](const char* s) {
+        const auto* p = reinterpret_cast<const std::byte*>(s);
+        return std::vector<std::byte>(p, p + std::strlen(s));
+    };
+    // APFS materializes holes below its 16 MiB sparse threshold; use 32 MiB to exercise genuine sparse holes.
+    constexpr std::uint64_t archive_size = 32 * 1024 * 1024 + 17;
+    OperationJournalId jid{};
+    jid.bytes[0] = std::byte{0x42};
+    NativeArchiveWriteRequest req{archive_dest, journal_root, name("darwin-sparse.img"),
+                                  name(".darwin-sparse.stage"), name("archive-journal"), jid};
+    req.logical_size = archive_size;
+    req.step_bytes = 64 * 1024;
+    req.sparse = true;
+    req.minimum_unallocated_bytes = 16 * 1024 * 1024;
+    req.extents = {{0, to_bytes("APFS ARCHIVE HDR")}, {archive_size - 4, to_bytes("TAIL")}};
+    auto job = take(NativeArchiveWriteJob::begin(std::move(req)));
+    NativeArchiveProgress prog;
+    for (unsigned i = 0; i < 4000; ++i) {
+        prog = job->advance();
+        if (prog.phase == NativeArchivePhase::Complete || prog.phase == NativeArchivePhase::NeedsReconciliation ||
+            prog.phase == NativeArchivePhase::Cancelled)
+            break;
+    }
+    assert(prog.phase == NativeArchivePhase::Complete && prog.published && prog.drained && !prog.failure);
+    assert(prog.verified_bytes == archive_size && prog.unallocated_bytes >= 16 * 1024 * 1024);
+    assert(missing(*archive_dest, ".darwin-sparse.stage"));
+    const std::string archive_path = dest_dir_path + "/darwin-sparse.img";
+    const int afd = ::open(archive_path.c_str(), O_RDONLY | O_CLOEXEC);
+    assert(afd >= 0);
+    struct stat ast{};
+    assert(::fstat(afd, &ast) == 0 && static_cast<std::uint64_t>(ast.st_size) == archive_size);
+    assert(static_cast<std::uint64_t>(ast.st_blocks) * 512 < archive_size / 2);
+    std::vector<std::byte> actual(archive_size);
+    assert(::pread(afd, actual.data(), actual.size(), 0) == static_cast<ssize_t>(actual.size()));
+    assert(::close(afd) == 0);
+    Sha256 hash;
+    hash.update(actual);
+    assert(hash.digest() == prog.digest);
+    job.reset();
+    assert(take(journal_root->finish_io()));
+
+    // 5. B-04 MoveSource | ContentRead stability proof (stable passes, modified/hardlinked fails closed).
+    {
+        auto src_create = take(directory->create_child_file(name("b04-stable")));
+        write(*src_create, "stable-move-source");
+        assert(take(src_create->finish_content_writes()));
+        auto stable_entry = take(directory->open_child(name("b04-stable"), EntryAccess::MoveSource | EntryAccess::ContentRead));
+        assert(take(stable_entry->qualify_stable_content()));
+
+        // Modify source bytes -> qualify_stable_content must fail closed with Changed.
+        const std::string stable_path = *take(root.child_address(name("b04-stable"))).posix_bytes();
+        const int wfd = ::open(stable_path.c_str(), O_WRONLY | O_APPEND | O_CLOEXEC);
+        assert(wfd >= 0 && ::write(wfd, "!", 1) == 1 && ::close(wfd) == 0);
+        const auto modified = stable_entry->qualify_stable_content();
+        assert(!modified.value() && modified.state() == ObservationState::Changed);
+
+        // Hard-linked source -> open_child(MoveSource) refuses and existing handle detects link_count != 1.
+        auto hl_create = take(directory->create_child_file(name("b04-hl")));
+        write(*hl_create, "hardlink-move-source");
+        const auto hl_id = *take(hl_create->inspect_basic()).identity.value();
+        assert(take(hl_create->finish_content_writes()));
+        auto hl_entry = take(directory->open_child(name("b04-hl"), EntryAccess::MoveSource | EntryAccess::ContentRead));
+        assert(take(hl_entry->qualify_stable_content()));
+        assert(take(directory->create_hard_link(name("b04-hl"), hl_id, *directory, name("b04-hl-alias"))));
+        const auto linked = hl_entry->qualify_stable_content();
+        assert(!linked.value() && linked.state() == ObservationState::Changed);
+        const auto reopened_hl = directory->open_child(name("b04-hl"), EntryAccess::MoveSource | EntryAccess::ContentRead);
+        assert(!reopened_hl.value() && reopened_hl.state() == ObservationState::Unsupported);
+    }
+}
 #endif
 } // namespace
 
@@ -199,9 +328,12 @@ int main(int argc,char** argv) {
     strict_zero_link_target(directory);
     readonly_successor(directory,root);
     std::puts("native staging: Linux anonymous fd publication, adversarial hints, metadata and disposal passed");
+#elif defined(__APPLE__)
+    darwin_staged_publication(directory, root);
+    std::puts("native staging: Darwin Option B APFS staged publication, sparse archive write, and B-04 move stability passed");
 #else
     (void)directory;
-    std::puts("native staging: Linux positive suite not run on this host");
+    std::puts("native staging: positive suite not run on this host");
     return 77;
 #endif
 }

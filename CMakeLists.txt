@@ -998,6 +998,15 @@ if(BUILD_TESTING)
       ${CK_CORE_FS_NATIVE_TEST_ROOT})
     set_tests_properties(native_staging PROPERTIES TIMEOUT 180
       ENVIRONMENT "TMPDIR=${CK_CORE_FS_NATIVE_TEST_ROOT};TEMP=${CK_CORE_FS_NATIVE_TEST_ROOT};TMP=${CK_CORE_FS_NATIVE_TEST_ROOT};CK_FS_REQUIRE_NATIVE_STAGING=1;CK_FS_REQUIRE_UNPRIVILEGED_STAGING=1;CK_FS_REQUIRE_THREAD_FD_STAGING=1")
+  elseif(APPLE)
+    add_executable(ck_fs_native_staging_tests tests/native_staging_tests.cpp)
+    target_link_libraries(ck_fs_native_staging_tests PRIVATE ck_core_fs_native)
+    target_compile_options(ck_fs_native_staging_tests PRIVATE -UNDEBUG)
+    add_test(NAME native_staging COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_native_fixture.py $<TARGET_FILE:ck_fs_native_staging_tests>
+      ${CK_CORE_FS_NATIVE_TEST_ROOT})
+    set_tests_properties(native_staging PROPERTIES TIMEOUT 180
+      ENVIRONMENT "TMPDIR=${CK_CORE_FS_NATIVE_TEST_ROOT};TEMP=${CK_CORE_FS_NATIVE_TEST_ROOT};TMP=${CK_CORE_FS_NATIVE_TEST_ROOT}")
   endif()
   add_executable(ck_fs_regular_metadata_tests tests/regular_metadata_preservation_tests.cpp)
   target_link_libraries(ck_fs_regular_metadata_tests PRIVATE ck_files_platform)

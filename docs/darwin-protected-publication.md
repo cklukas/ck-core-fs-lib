@@ -1,11 +1,56 @@
 # Darwin same-object publication and protected staging
 
-2026-11-14. Keep the existing Darwin staging and publication refusal for the
-ordinary same-UID transfer path. A separately provisioned non-root broker can
-be investigated for regular-file, no-replace copy into a managed destination.
-The broker and its cross-UID boundary are unqualified. This note supplements
-the [native audit](macos-publication-audit.md) and the
-[same-object receipt contract](transfer-preflight-and-publication-receipts.md#same-object-receipt).
+2026-11-27 (Option B update). `ck-core-fs-lib` implements **Option B** on macOS
+for qualified local APFS mounts (`MNT_LOCAL`, non-read-only,
+`VOL_CAP_INT_RENAME_EXCL`):
+
+- **B-01 (Darwin staged no-replace publication)**:
+  `PosixDirectoryCursor::create_staging_file` creates a private `0600` named
+  staging file (`O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC`) on a
+  qualified local mount supporting `VOL_CAP_INT_RENAME_EXCL`.
+  `PosixOpenedEntry::publish_noreplace` verifies the held descriptor and stage
+  entry identity, flushes file data durably with `fsync` and `F_FULLFSYNC`,
+  publishes atomically without overwriting an occupied destination via
+  `renameatx_np(stage_dir_fd, stage_name, dst_dir_fd, dst_name, RENAME_EXCL | RENAME_NOFOLLOW_ANY)`
+  (preserving occupied targets with `EEXIST` -> `ObservationState::Changed`),
+  verifies post-publish identity via `fstat` and `fstatat(..., AT_SYMLINK_NOFOLLOW)`,
+  and flushes both file and parent directory descriptors. Sparse archive writes
+  (`NativeArchiveWriteJob`) additionally verify `VOL_CAP_FMT_SPARSE_FILES`
+  (note that APFS materializes holes below its 16 MiB sparse threshold).
+- **B-04 (Darwin cross-volume Move source-retirement stability check)**:
+  `PosixOpenedEntry::qualify_stable_content()` for `MoveSource | ContentRead`
+  verifies before/after `BasicMetadata` (`identity`, `kind == RegularFile`,
+  `link_count == 1`, `logical_size`, `modified`, `changed`, `posix_permissions`,
+  `posix_uid`, `posix_gid`) and fails closed with `ObservationState::Changed`
+  if the source was modified or hard-linked during the transfer.
+
+### Documented macOS XNU same-UID threat-model limitation
+
+Option B explicitly operates under a **non-adversarial same-UID** threat model
+on macOS:
+
+- XNU provides no public held-descriptor `linkat(fd, "", ...)` or `O_TMPFILE`
+  equivalent and no kernel-enforced same-UID writer/rename exclusion primitive
+  comparable to Linux `O_TMPFILE`+`linkat`+`F_SETLEASE` or Windows
+  `FILE_SHARE_READ`+`FileRenameInfoEx`.
+- Consequently, a **concurrent adversarial process running under the same UID**
+  can still tamper with or substitute a named staging file between pre-rename
+  verification and `renameatx_np`, or mutate a cross-volume move source between
+  stability checks without a kernel lease break.
+- Cross-UID isolation (separate-UID broker) remains unimplemented; Option B
+  protects against accidental overwrites (`RENAME_EXCL`), symlink traversal
+  (`O_NOFOLLOW` / `RENAME_NOFOLLOW_ANY`), non-local or non-`RENAME_EXCL`
+  mounts, and observable concurrent source mutations/hard-links while keeping
+  ordinary `create_child_file` handles unable to call `publish_noreplace`.
+
+---
+
+## Historical 2026-11-14 audit and mechanism table
+
+2026-11-14. Original Darwin staging and publication investigation. A separately
+provisioned non-root broker can be investigated for cross-UID strong isolation
+if ever required. This note supplements the [native audit](macos-publication-audit.md)
+and the [same-object receipt contract](transfer-preflight-and-publication-receipts.md#same-object-receipt).
 
 ## Decision by mechanism
 

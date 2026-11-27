@@ -51,7 +51,7 @@ int main(int argc,char** argv) {
     assert(s.source.state==CKFE_OBSERVATION_AVAILABLE && s.source.value==1);
     assert(s.destination.state==CKFE_OBSERVATION_AVAILABLE && s.destination.value==1);
     assert(s.destination_absent.state==CKFE_OBSERVATION_AVAILABLE && s.destination_absent.value==1);
-#if !defined(__linux__) && !defined(_WIN32)
+#if !defined(__linux__) && !defined(_WIN32) && !defined(__APPLE__)
     assert(s.publication.state==CKFE_OBSERVATION_UNSUPPORTED);
     assert(strcmp(s.publication.operation,"preflight.fd_publication_unqualified")==0);
 #else
@@ -104,8 +104,10 @@ int main(int argc,char** argv) {
 #endif
     assert(ckfe_preflight_start(&o,&job)==CKFE_API_OK);s=wait_done(job);
     assert(s.destination_absent.state==CKFE_OBSERVATION_AVAILABLE && !s.destination_absent.value);
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__linux__) && !defined(__APPLE__)
     assert(s.source_retirement.state==CKFE_OBSERVATION_UNSUPPORTED);
+#else
+    assert(s.source_retirement.state==CKFE_OBSERVATION_UNKNOWN);
 #endif
     ckfe_preflight_release(job);
     // Completed handles also occupy their bounded slot until released.

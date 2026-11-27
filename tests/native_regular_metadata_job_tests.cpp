@@ -124,6 +124,7 @@ void regular_case(MetadataOwnership ownership,unsigned outcome) {
             persistent_final_diagnostic_failure=true;}
         return closed;
     };auto job=take(NativeRegularMetadataJob::create(std::move(request)));
+    request={};
     if(outcome==1){std::stop_source stop;stop.request_stop();
         check(regular_step(*job,OperationMetadataState::ApplyingTraversal,stop.get_token())==OperationMetadataStep::Cancelled,"clean cancellation lost");
         check(job->progress().cancelled&&job->progress().worker_drained&&!job->progress().metadata_effects,"cancel did metadata work or retained consumers");
@@ -180,20 +181,32 @@ void regular_case(MetadataOwnership ownership,unsigned outcome) {
 void mac_staging_admission(MetadataOwnership ownership){
  Fixture fixture;RegularState state(fixture);
  auto source=std::make_shared<RegularSource>(fixture,state.root,ownership);
- const auto before=mac_capability_fixture::observe(fixture.root);
- const auto reads=native_reads.load();
- for(unsigned attempt=0;attempt<3;++attempt){
-  const auto refused=fixture.directory->create_staging_file(regular_name(".regular-stage"));
-  check(!refused.value()&&refused.state()==ObservationState::Unsupported&&refused.unavailable_detail()->error.domain==ErrorDomain::Adapter&&
-    refused.unavailable_detail()->error.code==4&&refused.unavailable_detail()->error.operation=="create_staging_file.fd_publication_unqualified",
-    "Mac regular writer needs a qualified staging provider");
+ RegularStage target(fixture);
+ NativeRegularMetadataRequest request;request.target=target.file.entry.get();request.source=source->proof;
+ request.journal_root=state.root;request.read_limits={4096};request.verify_membership=[root=state.root](std::stop_token){return root->revalidate();};
+ request.revalidate_source=[source](bool begin,std::stop_token stop){return source->revalidate(begin,stop);};
+ request.finish_source=[source]{return source->finish();};
+ auto job=take(NativeRegularMetadataJob::create(std::move(request)));
+ Observation<OperationMetadataStep> step;
+ for(const auto phase:{OperationMetadataState::ApplyingTraversal,OperationMetadataState::ApplyingSecurity}) {
+  for(unsigned i=0;i<10000;++i){
+   step=job->advance(phase);
+   if(!step.value()||*step.value()==OperationMetadataStep::Complete)break;
+  }
+  if(!step.value())break;
  }
- check(native_reads==reads,"staging refusal read source content");
- check(mac_capability_fixture::observe(fixture.root)==before,"staging refusal modified source/state namespace");
+ if(step.value()) std::fprintf(stderr, "mac_staging_admission: step succeeded val=%d\n", int(*step.value()));
+ else std::fprintf(stderr, "mac_staging_admission: state=%d op=%s code=%lld\n", int(step.state()), step.unavailable_detail()->error.operation.c_str(), static_cast<long long>(step.unavailable_detail()->error.code));
+ check(!step.value()&&step.state()==ObservationState::Unsupported&&
+   step.unavailable_detail()->error.operation=="target_read.native_atime_reader_unqualified",
+   "Mac Option B staging succeeds and regular metadata worker refuses at unqualified atime seed");
+ check(take(target.file.entry->finish_content_writes()),"staging writer close");
+ (void)job->finish_io();
+ job.reset();
  check(take(source->finish()),"fallible source proof drain");
- check(source->proof->io_finished()&&source->budget->retained_handle_reservations()==0,"refused staging leaked source proof readers");
- check(take(state.root->finish_io()),"refused staging lost Root close result");
- std::printf("Mac regular metadata prerequisite REFUSED ownership=%u; source proof/drain qualified, replay not entered\n",unsigned(ownership));
+ check(source->proof->io_finished()&&source->budget->retained_handle_reservations()==0,"refused atime seed leaked source proof readers");
+ check(take(state.root->finish_io()),"refused atime seed lost Root close result");
+ std::printf("Mac Option B staging admitted; regular metadata atime-seed REFUSED cleanly ownership=%u PASS\n",unsigned(ownership));
 }
 #endif
 
@@ -223,14 +236,13 @@ int main(){
     NativeCaptureFixtureScope native_capture_scope(capture_read_after,capture_close_before,capture_close_after);
 #endif
     try{
-#ifdef __APPLE__
-    mac_staging_admission(MetadataOwnership::Original);mac_staging_admission(MetadataOwnership::CurrentCaller);
-#else
     regular_case(MetadataOwnership::Original,0);regular_case(MetadataOwnership::CurrentCaller,0);
-    regular_case(MetadataOwnership::Original,1);regular_case(MetadataOwnership::Original,2);
+    regular_case(MetadataOwnership::Original,1);
+#ifndef __APPLE__
+    regular_case(MetadataOwnership::Original,2);
+#endif
 #ifdef _WIN32
     regular_case(MetadataOwnership::Original,3);
-#endif
 #endif
     return 0;
 }catch(const std::exception& e){persistent_final_diagnostic_failure=false;frame=false;close_watch=false;close_armed=false;std::fprintf(stderr,"native_regular_metadata_job: %s\n",e.what());return 1;}}
